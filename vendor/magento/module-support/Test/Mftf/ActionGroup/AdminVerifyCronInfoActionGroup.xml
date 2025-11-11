@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminVerifyCronInfoActionGroup">
+        <annotations>
+            <description>Admin verify Cron information columns is present in the created system report</description>
+        </annotations>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="Cron Schedules by status code" stepKey="systemReportContainsCronSchedulesByStatusCode"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="Cron Schedules by job code" stepKey="systemReportContainsCronSchedulesByJobCode"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="Errors in Cron Schedules Queue" stepKey="systemReportContainsErrorsInCronSchedulesQueue"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="Cron Schedules List" stepKey="systemReportContainsCronSchedulesList"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="Custom Global Cron Jobs" stepKey="systemReportContainsCustomGlobalCronJobs"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="Custom Configurable Cron Jobs" stepKey="systemReportContainsCustomConfigurableCronJobs"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="Core Global Cron Jobs" stepKey="systemReportContainsCoreGlobalCronJobs"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="Core Configurable Cron Jobs" stepKey="systemReportContainsCoreConfigurableCronJobs"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="All Global Cron Jobs" stepKey="systemReportContainsAllGlobalCronJobs"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('cron')}}" userInput="All Configurable Cron Jobs" stepKey="systemReportContainsAllConfigurableCronJobs"/>
+    </actionGroup>
+</actionGroups>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminGeneralSystemReportTest">
+        <annotations>
+            <features value="SystemReports"/>
+            <stories value="Generate General Reports Via Backend"/>
+            <title value="Admin create general system report"/>
+            <description value="Admin create general system report and verify text is present inside the system report"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4632"/>
+            <group value="report"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="LoginAsAdmin"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage"/>
+            <actionGroup ref="AdminDeleteAllSystemReportsActionGroup" stepKey="adminDeleteCreatedSystemReport"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage"/>
+        <actionGroup ref="AdminCreateSystemReportActionGroup" stepKey="adminCreateGeneralReportInSystemReport">
+            <argument name="groupField" value="General"/>
+        </actionGroup>
+        <actionGroup ref="AdminSelectCreatedReportActionGroup" stepKey="adminSelectCreatedReportInTheSystemReportGrid">
+            <argument name="reportGroup" value="General"/>
+        </actionGroup>
+        <!--Verify reports inside created report-->
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Magento Version" stepKey="systemReportContainsMagentoVersion"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Data Count" stepKey="systemReportContainsDataCount"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Cache Status" stepKey="systemReportContainsCacheStatus"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Index Status" stepKey="systemReportContainsIndexStatus"/>
+    </test>
+</tests>

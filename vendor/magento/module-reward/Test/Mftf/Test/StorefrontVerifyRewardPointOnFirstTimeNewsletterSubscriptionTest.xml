@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontVerifyRewardPointOnFirstTimeNewsletterSubscriptionTest">
+        <annotations>
+            <features value="Reward"/>
+            <stories value="Reward Points on Newsletter subscription"/>
+            <title value="Customer can acquire Reward point for Newsletter Signup"/>
+            <description value="Customer acquires Reward points for Newsletter Signup and additional reward points are not added upon second attempt to subscription"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4022"/>
+            <group value="reward"/>
+        </annotations>
+        <before>
+            <!-- Enable reward points, reward point on storefront and publish history configurations -->
+            <createData entity="RewardPointDefaultSetting" stepKey="setRewardDefault"/>
+            <!-- Add 125 rewards for newsletter subscription -->
+            <magentoCLI command="config:set magento_reward/points/newsletter 125" stepKey="setConfigPointsNewsletter"/>
+            <!-- log in as admin -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!--Creating exchange rate - Points to Currency -->
+            <actionGroup ref="AdminCreatePointsToCurrencyRateActionGroup" stepKey="createPointsToCurrencyRateActionGroup">
+                <argument name="rate1" value="1"/>
+                <argument name="rate2" value="1"/>
+            </actionGroup>
+        </before>
+        <after>
+            <!--Delete reward exchange rate-->
+            <actionGroup ref="AdminDeleteRewardExchangeRateActionGroup" stepKey="deleteRewardExchangeRate1"/>
+            <!--Delete Customer and clear filter-->
+            <actionGroup ref="AdminDeleteCustomerActionGroup" stepKey="deleteCustomer">
+                <argument name="customerEmail" value="CustomerEntityOne.email"/>
+            </actionGroup>
+            <actionGroup ref="AdminClearCustomersFiltersActionGroup" stepKey="clearCustomersFilters"/>
+            <magentoCLI command="config:set magento_reward/points/newsletter 0" stepKey="setConfigPointsNewsletter"/>
+            <actionGroup ref="CliIndexerReindexActionGroup" stepKey="runCronReindex">
+                <argument name="indices" value=""/>
+            </actionGroup>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- Go to frontend and make a user account and login with it -->
+        <actionGroup ref="StorefrontOpenCustomerAccountCreatePageActionGroup" stepKey="openCreateAccountPage"/>
+        <waitForText userInput="Subscribe to our newsletter now and earn 125 Reward points." selector="{{StorefrontAccountCreatePageSection.rewardNewsletterMessage}}" stepKey="seeRewardMessage"/>
+        <actionGroup ref="StorefrontCreateNewAccountNewsletterCheckedActionGroup" stepKey="fillCreateAccountForm">
+            <argument name="Customer" value="CustomerEntityOne"/>
+        </actionGroup>
+        <generateDate date="now" format="n/j/y, g:i A" stepKey="generateDefaultValue"/>
+        <!-- Assert reward in history grid -->
+        <actionGroup ref="StorefrontAssertRewardGridActionGroup" stepKey="assertGridValues">
+            <argument name="rewardBalanceMessage" value="Your balance is 125 Reward points."/>
+            <argument name="balance" value="125"/>
+            <argument name="amount" value="$125"/>
+            <argument name="points" value="+125"/>
+            <argument name="reason" value="Signed up for newsletter with email {{CustomerEntityOne.email}}"/>
+            <argument name="date" value="{$generateDefaultValue}"/>
+        </actionGroup>
+        <!--Uncheck the newsletter checkbox -->
+        <actionGroup ref="StorefrontCustomerNavigateToNewsletterPageActionGroup" stepKey="navigateToNewsletterPageAgain"/>
+        <waitForText userInput="Subscribe to our newsletter now and earn 125 Reward points. Your balance is 125 Reward points." selector="{{StorefrontAccountCreatePageSection.rewardNewsletterMessage}}" stepKey="seeRewardMessage1"/>
+        <actionGroup ref="StorefrontCustomerUpdateGeneralSubscriptionActionGroup" stepKey="subscribeToNewsletterPage"/>
+        <actionGroup ref="AssertStorefrontCustomerMessagesActionGroup" stepKey="assertMessages">
+            <argument name="message" value="We have removed your newsletter subscription."/>
+        </actionGroup>
+        <!-- Check the newsletter checkbox again-->
+        <actionGroup ref="StorefrontCustomerNavigateToNewsletterPageActionGroup" stepKey="navigateToNewsletterPage1"/>
+        <actionGroup ref="StorefrontCustomerUpdateGeneralSubscriptionActionGroup" stepKey="subscribeToNewsletter1"/>
+        <actionGroup ref="AssertStorefrontCustomerMessagesActionGroup" stepKey="assertMessage1">
+            <argument name="message" value="We have saved your subscription."/>
+        </actionGroup>
+        <!-- Assert reward in history grid after -->
+        <actionGroup ref="StorefrontAssertRewardGridActionGroup" stepKey="assertGridValues1">
+            <argument name="rewardBalanceMessage" value="Your balance is 125 Reward points."/>
+            <argument name="balance" value="125"/>
+            <argument name="amount" value="$125"/>
+            <argument name="points" value="+125"/>
+            <argument name="reason" value="Signed up for newsletter with email {{CustomerEntityOne.email}}"/>
+            <argument name="date" value="{$generateDefaultValue}"/>
+        </actionGroup>
+    </test>
+</tests>

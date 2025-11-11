@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminAssignCMSPageUpdateToExistingUpdateTest">
+        <annotations>
+            <stories value="CMS Pages"/>
+            <features value="CmsStaging"/>
+            <title value="CMS page update can be assigned to existing Update"/>
+            <description value="Admin can assign CMS page update to existing update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4348"/>
+            <group value="cmsStaging"/>
+        </annotations>
+        <before>
+            <!-- Login to Magento backend -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="login"/>
+            <!-- Create CMS Page -->
+            <createData entity="_duplicatedCMSPage" stepKey="createCmsPage0"/>
+            <createData entity="_defaultCmsPage" stepKey="createCmsPage"/>
+        </before>
+        <after>
+            <deleteData createDataKey="createCmsPage0" stepKey="deleteCmsPage0"/>
+            <deleteData createDataKey="createCmsPage" stepKey="deleteCmsPage"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Open CMS page on admin-->
+        <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openEditCMSPage">
+            <argument name="page_id" value="$createCmsPage0.id$"/>
+        </actionGroup>
+        <!-- Create the new staging update -->
+        <generateDate date="+1 day" format="m/d/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+2 day" format="m/d/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="FillScheduleUpdateRemovePriceActionGroup" stepKey="createStagingUpdate">
+            <argument name="staging" value="S18UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+        <!--Open another CMS page on admin-->
+        <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openEditPage">
+            <argument name="page_id" value="$createCmsPage.id$"/>
+        </actionGroup>
+        <!--Assign existing update to CMS page-->
+        <actionGroup ref="AdminAssignExistingUpdateToCategoryActionGroup" stepKey="assignToScheduleUpdate">
+            <argument name="staging" value="S18UpdateNameStaging"/>
+        </actionGroup>
+        <!--Update Content to CMS page-->
+        <actionGroup ref="AdminUpdateCMSPageContentActionGroup" stepKey="updateCMSPageContent">
+            <argument name="contentHeading" value="{{newCMSUpdatePage.contentHeading}}"/>
+        </actionGroup>
+        <!--Update Title to CMS page-->
+        <actionGroup ref="AdminUpdateCMSPageURLActionGroup" stepKey="updateCMSPageURL">
+            <argument name="url" value="{{newCMSUpdatePage.urlKey}}"/>
+        </actionGroup>
+        <!--Update Design to CMS page-->
+        <actionGroup ref="AdminUpdateCMSPageDesignActionGroup" stepKey="updateCMSPageDesign"/>
+        <!--Update Title to CMS page-->
+        <actionGroup ref="AdminUpdateCMSPageTitleActionGroup" stepKey="updateCMSPageTitle">
+            <argument name="pageTitle" value="{{newCMSUpdatePage.title}}"/>
+        </actionGroup>
+
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+
+        <!--Click preview and verify new tab is opened-->
+        <actionGroup ref="openPreviewForScheduledUpdate" stepKey="clickPreview"/>
+
+        <!--Check that preview version is opened in the new tab-->
+        <seeInCurrentUrl url="{{AdminStagingPreviewPage.url}}" stepKey="seePreviewUrlInNewTabFirst"/>
+
+        <!--Verify updated data is shown on preview page-->
+        <actionGroup ref="AdminAssertPageTitleActionGroup" stepKey="assertPageTitleUpdated">
+        <argument name="title" value="{{newCMSUpdatePage.contentHeading}}"/>
+        </actionGroup>
+
+        <!--Close preview tab and reload page-->
+        <closeTab stepKey="closePreviewTab"/>
+        <actionGroup ref="ReloadPageActionGroup" stepKey="reloadPage"/>
+
+        <!--Open staging dashboard page-->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="goToDashboard">
+            <argument name="update" value="S18UpdateNameStaging"/>
+        </actionGroup>
+
+        <!--Expand 'CMS pages' section and verify CMS page is mentioned in grid-->
+        <actionGroup ref="AdminVerifyCMSPageUpdateDetailsInStagingDashboardActionGroup" stepKey="verifyCMSPageDetail">
+            <argument name="pageName" value="{{newCMSUpdatePage.title}}"/>
+            <argument name="pageSku" value="{{newCMSUpdatePage.urlKey}}"/>
+        </actionGroup>
+
+        <!--Select Updated CMS Page-->
+        <actionGroup ref="AdminSelectCMSPageFromGridActionGroup" stepKey="clickSelectCMSPageUpdate">
+        <argument name="identifier" value="newCMSUpdatePage.urlKey"/>
+        </actionGroup>
+
+        <!--Select view/edit option-->
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.editLinkByName(newCMSUpdatePage.title)}}" stepKey="waitForViewEditLink"/>
+        <click selector="{{AdminStagingSlideOutSection.editLinkByName(newCMSUpdatePage.title)}}" stepKey="clickViewEdit"/>
+
+        <!--Verify updated title of CMS Page -->
+        <seeInField selector="{{CmsNewPagePageActionsSection.pageTitle}}" userInput="{{newCMSUpdatePage.title}}" stepKey="verifyUpdatedTitleText"/>
+
+        <!--Expand content section and verify the data and close section -->
+        <actionGroup ref="AdminExpandContentSectionActionGroup" stepKey="expandContentSection"/>
+        <seeInField selector="{{AdminUpdateCMSPageSection.updateInputField('content_heading')}}" userInput="{{newCMSUpdatePage.contentHeading}}" stepKey="verifyUpdatedContentHeadingText"/>
+        <actionGroup ref="AdminExpandContentSectionActionGroup" stepKey="closeContentSection"/>
+
+        <!--Expand seo section and verify the data and close section  -->
+        <actionGroup ref="AdminExpandSeoSectionActionGroup" stepKey="expandSeoSection"/>
+        <seeInField selector="{{AdminUpdateCMSPageSection.updateInputField('identifier')}}" userInput="{{newCMSUpdatePage.urlKey}}" stepKey="verifyUpdatedIdentifierText"/>
+        <actionGroup ref="AdminExpandSeoSectionActionGroup" stepKey="closeSeoSection"/>
+
+        <!--Expand design section and verify the data and close section  -->
+        <actionGroup ref="AdminExpandProductDesignSectionActionGroup" stepKey="expandProductDesignSection"/>
+        <seeOptionIsSelected selector="{{CmsDesignSection.LayoutDropdown}}" userInput="{{simpleBlankDesignTwoColumnsLeft.page_layout}}" stepKey="see2ColumnsSelected"/>
+        <actionGroup ref="AdminExpandProductDesignSectionActionGroup" stepKey="closeProductDesignSection"/>
+
+    </test>
+</tests>

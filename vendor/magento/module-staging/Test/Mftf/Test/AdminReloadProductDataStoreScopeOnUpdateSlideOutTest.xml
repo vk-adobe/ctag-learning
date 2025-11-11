@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="AdminReloadProductDataStoreScopeOnUpdateSlideOutTest">
+    <annotations>
+      <features value="ProductStaging"/>
+      <stories value="Admin reloads product staging update"/>
+      <title value="Admin reload product data according to Store scope on Update slide-out"/>
+      <description value="Admin has the ability to reload product data according to Store scope on Update slide-out"/>
+      <severity value="MAJOR"/>
+      <testCaseId value="AC-4658"/>
+      <group value="ProductStaging"/>
+    </annotations>
+    <before>
+      <!-- Login to Admin panel -->
+      <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+
+      <createData entity="SimpleSubCategory" stepKey="createCategory"/>
+      <createData entity="SimpleProduct" stepKey="createSimpleProduct">
+        <field key="price">10</field>
+        <field key="qty">100</field>
+        <requiredEntity createDataKey="createCategory"/>
+      </createData>
+      <!-- Create website, Store and Store View -->
+      <actionGroup ref="AdminCreateWebsiteActionGroup" stepKey="createWebsite">
+        <argument name="newWebsiteName" value="{{NewWebSiteData.name}}"/>
+        <argument name="websiteCode" value="{{NewWebSiteData.code}}"/>
+      </actionGroup>
+      <actionGroup ref="AdminCreateNewStoreGroupActionGroup" stepKey="createNewStore">
+        <argument name="website" value="{{NewWebSiteData.name}}"/>
+        <argument name="storeGroupName" value="{{NewStoreData.name}}"/>
+        <argument name="storeGroupCode" value="{{NewStoreData.code}}"/>
+      </actionGroup>
+      <actionGroup ref="AdminCreateStoreViewActionGroup" stepKey="createCustomStoreView">
+        <argument name="StoreGroup" value="NewStoreData"/>
+        <argument name="customStore" value="NewStoreViewData"/>
+      </actionGroup>
+
+      <actionGroup ref="AdminCreateWebsiteActionGroup" stepKey="createAdditionalWebsite">
+        <argument name="newWebsiteName" value="{{customWebsite.name}}"/>
+        <argument name="websiteCode" value="{{customWebsite.code}}"/>
+      </actionGroup>
+      <actionGroup ref="AdminCreateNewStoreGroupActionGroup" stepKey="createNewStore1">
+        <argument name="website" value="{{customWebsite.name}}"/>
+        <argument name="storeGroupName" value="{{customStoreGroup.name}}"/>
+        <argument name="storeGroupCode" value="{{customStoreGroup.code}}"/>
+      </actionGroup>
+      <actionGroup ref="AdminCreateStoreViewActionGroup" stepKey="createNewStoreView1">
+        <argument name="StoreGroup" value="customStoreGroup"/>
+        <argument name="customStore" value="customStore"/>
+      </actionGroup>
+      <actionGroup ref="CliCacheCleanActionGroup" stepKey="cleanCachesAfterModulesDisabled">
+        <argument name="tags" value="" />
+      </actionGroup>
+      <actionGroup ref="CliIndexerReindexActionGroup" stepKey="reindexAndFlushCache">
+        <argument name="indices" value=""/>
+      </actionGroup>
+    </before>
+    <after>
+      <!-- delete created data -->
+      <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+      <deleteData createDataKey="createSimpleProduct" stepKey="deleteProduct"/>
+      <actionGroup ref="AdminDeleteWebsiteActionGroup" stepKey="deleteWebsite">
+        <argument name="websiteName" value="{{NewWebSiteData.name}}"/>
+      </actionGroup>
+      <!-- Delete website-->
+      <actionGroup ref="AdminDeleteWebsiteActionGroup" stepKey="deleteWebsite1">
+        <argument name="websiteName" value="{{customWebsite.name}}"/>
+      </actionGroup>
+      <!-- Logout from Admin Panel -->
+      <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+    </after>
+    <!-- open created product -->
+    <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openProductForEdit">
+      <argument name="productId" value="$createSimpleProduct.id$"/>
+    </actionGroup>
+    <!-- Create Schedule New Update -->
+    <conditionalClick selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" dependentSelector="{{AdminStagingSlideOutSection.updateName}}" visible="false" stepKey="clickNewUpdate"/>
+    <waitForPageLoad stepKey="waitForLoading"/>
+    <actionGroup ref="AdminSwitchStoreViewModalActionGroup" stepKey="switchStore">
+      <argument name="storeView" value="NewStoreViewData.name"/>
+    </actionGroup>
+    <generateDate date="+1 day" format="m/d/Y g:i A" stepKey="generateStartDate"/>
+    <generateDate date="+3 day" format="m/d/Y g:i A" stepKey="generateEndDate"/>
+    <fillField selector="{{AdminStagingSlideOutSection.updateName}}" userInput="s5UpdateName" stepKey="fillUpdateName"/>
+    <fillField selector="{{AdminStagingSlideOutSection.updateDescription}}" userInput="s5updateDescription" stepKey="fillDescription"/>
+    <fillField selector="{{AdminStagingSlideOutSection.startDate}}" userInput="{$generateStartDate}}" stepKey="fillStartDate"/>
+    <fillField selector="{{AdminStagingSlideOutSection.endDate}}" userInput="{$generateEndDate}" stepKey="fillEndDate"/>
+    <click selector="{{AdminStagingSlideOutSection.save}}" stepKey="clickSave"/>
+    <!-- Create Schedule New Update 2 -->
+    <conditionalClick selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" dependentSelector="{{AdminStagingSlideOutSection.updateName}}" visible="false" stepKey="clickNewUpdate1"/>
+    <waitForPageLoad stepKey="waitForLoading1"/>
+    <actionGroup ref="AdminSwitchStoreViewModalActionGroup" stepKey="switchStore1">
+      <argument name="storeView" value="customStore.name"/>
+    </actionGroup>
+    <generateDate date="+4 day" format="m/d/Y g:i A" stepKey="generateStartDate1"/>
+    <generateDate date="+6 day" format="m/d/Y g:i A" stepKey="generateEndDate1"/>
+    <fillField selector="{{AdminStagingSlideOutSection.updateName}}" userInput="s5UpdateName1" stepKey="fillUpdateName1"/>
+    <fillField selector="{{AdminStagingSlideOutSection.updateDescription}}" userInput="s5updateDescription1" stepKey="fillDescription1"/>
+    <fillField selector="{{AdminStagingSlideOutSection.startDate}}" userInput="{$generateStartDate1}}" stepKey="fillStartDate1"/>
+    <fillField selector="{{AdminStagingSlideOutSection.endDate}}" userInput="{$generateEndDate1}" stepKey="fillEndDate1"/>
+    <click selector="{{AdminStagingSlideOutSection.save}}" stepKey="clickSave1"/>
+    <!--Click Edit/View for created update-->
+    <comment userInput="Click Edit/View for created update" stepKey="openEditViewSlideOut"/>
+    <click selector="{{AdminStagingSlideOutSection.viewEdit}}" stepKey="clickViewEdit"/>
+    <waitForPageLoad stepKey="waitForViewAndEditSlideOut"/>
+    <!--Switch to Store view 1-->
+    <actionGroup ref="AdminSwitchStoreViewModalActionGroup" stepKey="switchStoreToFirstStoreView">
+      <argument name="storeView" value="NewStoreViewData.name"/>
+    </actionGroup>
+    <!--Switch to Store view 2-->
+    <actionGroup ref="AdminSwitchStoreViewModalActionGroup" stepKey="switchStoreToFirstStoreView1">
+      <argument name="storeView" value="customStore.name"/>
+    </actionGroup>
+
+  </test>
+</tests>
+

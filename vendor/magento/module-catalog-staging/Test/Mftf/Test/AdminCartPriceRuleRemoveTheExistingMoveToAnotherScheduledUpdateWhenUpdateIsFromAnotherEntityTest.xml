@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCartPriceRuleRemoveTheExistingMoveToAnotherScheduledUpdateWhenUpdateIsFromAnotherEntityTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="[Staging] Cart Price Rule >> Remove the existing Update >> Move to another scheduled change when another schedule is from another entity"/>
+            <title value="[Staging] Cart Price Rule >> Remove the existing Update >> Move to another scheduled change when another schedule is from another entity"/>
+            <description value="[Staging] Cart Price Rule >> Remove the existing Update >> Move to another scheduled change when another schedule is from another entity"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4298"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <actionGroup ref="AdminCreateCartPriceRuleActionGroup" stepKey="createCartPriceRule">
+                <argument name="ruleName" value="TestCartPriceRule"/>
+            </actionGroup>
+            <createData entity="SimpleProduct" stepKey="createSimpleProduct">
+                <field key="price">100.00</field>
+            </createData>
+        </before>
+        <after>
+            <actionGroup ref="DeleteCartPriceRuleByName" stepKey="deleteCartPriceRule">
+                <argument name="ruleName" value="{{TestCartPriceRule.name}}"/>
+            </actionGroup>
+            <deleteData stepKey="deleteProduct" createDataKey="createSimpleProduct"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Open created simple product edit page on admin-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToProductEditPage">
+            <argument name="productId" value="$createSimpleProduct.id$"/>
+        </actionGroup>
+        <!-- Create the new staging update and save-->
+        <generateDate date="+1 day" format="m/d/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+2 day" format="m/d/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="FillScheduleUpdateRemovePriceActionGroup" stepKey="createStagingUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="amOnCartPriceList"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRule">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillTemporaryUpdateActionGroup" stepKey="fillStagingUpdate1">
+            <argument name="stage" value="UpdateWithDatePlusTwoDays"/>
+        </actionGroup>
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveTheSchedule"/>
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="openCartPriceList"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRuleAgain">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+        <!--Edit and add schedule to another update-->
+        <actionGroup ref="MoveToAnotherUpdateActionGroup" stepKey="moveToAnotherUpdateAgain">
+            <argument name="fromStaging" value="UpdateWithDatePlusTwoDays"/>
+            <argument name="toStaging" value="S5UpdateNameStaging"/>
+            <argument name="slideOutHeadingTitle" value="Remove Cart Price Rule from Update"/>
+        </actionGroup>
+        <!-- Verify Schedule Update -->
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(S5UpdateNameStaging.updateName)}}" userInput="{{S5UpdateNameStaging.updateName}}" stepKey="seeUpdateName"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(S5UpdateNameStaging.updateDescription)}}" userInput="{{S5UpdateNameStaging.updateDescription}}" stepKey="seeUpdateDescription"/>
+    </test>
+</tests>

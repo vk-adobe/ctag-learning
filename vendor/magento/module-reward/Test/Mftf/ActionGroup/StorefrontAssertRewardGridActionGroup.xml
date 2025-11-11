@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="StorefrontAssertRewardGridActionGroup">
+        <annotations>
+            <description>Assert reward points on reward grid</description>
+        </annotations>
+        <arguments>
+            <argument name="rewardBalanceMessage" type="string"/>
+            <argument name="balance" type="string"/>
+            <argument name="amount" type="string"/>
+            <argument name="points" type="string"/>
+            <argument name="reason" type="string"/>
+            <argument name="date" type="string"/>
+        </arguments>
+        <waitForElementClickable selector="{{StorefrontCustomerSidebarSection.sidebarTab('Reward Points')}}" stepKey="waitRewardPointsClickable" />
+        <click selector="{{StorefrontCustomerSidebarSection.sidebarTab('Reward Points')}}" stepKey="clickToOpenRewardPoints"/>
+        <waitForText userInput="{{rewardBalanceMessage}}" selector="{{StorefrontCustomerRewardPointsBalanceInformationSection.rewardBalance}}" stepKey="seeRewardBalanceMessage"/>
+        <waitForText userInput="{{balance}}" selector="{{StorefrontCustomerRewardPointsBalanceInformationSection.balance}}" stepKey="seeRewardBalance"/>
+        <waitForText userInput="{{amount}}" selector="{{StorefrontCustomerRewardPointsBalanceInformationSection.amount}}" stepKey="seeRewardPointAmount"/>
+        <waitForText userInput="{{points}}" selector="{{StorefrontCustomerRewardPointsBalanceInformationSection.points}}" stepKey="seeRewardPoint"/>
+        <waitForText userInput="{{reason}}" selector="{{StorefrontCustomerRewardPointsBalanceInformationSection.reason}}" stepKey="seeRewardPointReason"/>
+        <waitForText userInput="{{date}}" selector="{{StorefrontCustomerRewardPointsBalanceInformationSection.date}}" stepKey="seeRewardPointsAddedAt"/>
+    </actionGroup>
+</actionGroups>
+

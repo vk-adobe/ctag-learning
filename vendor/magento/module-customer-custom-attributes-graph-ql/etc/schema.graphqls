@@ -1,0 +1,14 @@
+# Copyright © Magento, Inc. All rights reserved.
+# See COPYING.txt for license details.
+
+input CartAddressInput {
+    custom_attributes: [AttributeValueInput!] @doc(description: "The custom attribute values of the billing or shipping address.")
+}
+
+interface CartAddressInterface {
+    custom_attributes: [AttributeValueInterface!]! @doc(description: "The custom attribute values of the billing or shipping address.")
+}
+
+type OrderAddress @doc(description: "Contains detailed information about an order's billing and shipping addresses."){
+    custom_attributesV2(attributeCodes: [ID!]): [AttributeValueInterface!]! @doc(description: "Custom attributes assigned to the customer address.") @resolver(class: "Magento\\CustomerCustomAttributesGraphQl\\Model\\Resolver\\GetCustomerAddressCustomAttribute")
+}

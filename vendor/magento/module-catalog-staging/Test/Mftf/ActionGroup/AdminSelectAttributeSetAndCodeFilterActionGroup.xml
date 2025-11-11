@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminSelectAttributeSetAndCodeFilterActionGroup">
+        <annotations>
+            <description>Select attribute set from the drop-down and select color from the product attribute.</description>
+        </annotations>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.attributeSet}}" stepKey="waitForClickAttributeSetDropdown"/>
+        <click selector="{{AdminStagingSlideOutSection.attributeSet}}" stepKey="clickAttributeSetDropdown"/>
+        <fillField selector="{{AdminStagingSlideOutSection.attributeSetFilter}}" userInput="$$createAttributeSet.attribute_set_name$$" stepKey="searchForAttributeSet"/>
+        <click selector="{{AdminStagingSlideOutSection.attributeSetFilterResult}}" stepKey="selectAttributeSet"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.attributeCodeFilter('$$createConfigProductAttribute.attribute_code$$')}}" stepKey="waitForClickAttributeCodeDropdown"/>
+        <selectOption selector="{{AdminStagingSlideOutSection.attributeCodeFilter('$$createConfigProductAttribute.attribute_code$$')}}" userInput="$$createConfigProductAttributeOption1.option[store_labels][1][label]$$" stepKey="searchForAttributeCode"/>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.activeSaveButton}}" stepKey="waitForSaveButtonToAppear"/>
+        <click selector="{{AdminStagingSlideOutSection.activeSaveButton}}" stepKey="clickSaveButton"/>
+    </actionGroup>
+</actionGroups>

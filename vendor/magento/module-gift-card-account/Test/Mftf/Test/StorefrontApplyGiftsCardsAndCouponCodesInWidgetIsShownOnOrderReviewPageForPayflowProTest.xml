@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontApplyGiftsCardsAndCouponCodesInWidgetIsShownOnOrderReviewPageForPayflowProTest">
+        <annotations>
+            <stories value="Payflow Pro"/>
+            <title value="Apply gift cards or promo codes widget is shown on Order review page for Payflow Pro"/>
+            <description value="As a guest, apply coupon and gift card while placing an order through paypal payflow pro"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-5199"/>
+        </annotations>
+        <before>
+            <createData entity="GiftCardCodePool" after="createCouponForCartPriceRule" stepKey="createCodePool"/>
+            <actionGroup ref="AddGiftCardAccountActionGroup" after="loginAsAdmin" stepKey="createGiftCardAccount">
+                <argument name="website" value="Main Website" />
+                <argument name="balanceAmount" value="50" />
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="AdminDeleteAllGiftCardAccountsActionGroup" after="deleteCustomer" stepKey="deleteGiftCardAccount"/>
+        </after>
+        <actionGroup ref="AdminGrabLastGiftCardAccountCodeActionGroup" before="goToStoreFront" stepKey="grabGiftCardCode"/>
+        <actionGroup ref="AssertStorefrontCheckoutPaymentSummaryTotalActionGroup" stepKey="customerAssertSummaryTotalAfterApplyCoupon">
+            <argument name="orderTotal" value="$66.50"/>
+        </actionGroup>
+        <scrollTo selector="{{StorefrontApplyGiftCardAccountSection.openApplyGiftCardSection}}" x="0" y="-100" after="customerAssertSummaryTotalAfterApplyCoupon" stepKey="scrollToApplyGiftCardSection"/>
+        <actionGroup ref="ApplyGiftCardToOrderActionGroup" after="customerAssertSummaryTotalAfterApplyCoupon"  stepKey="applyGiftCardToOrder">
+            <argument name="code" value="$grabGiftCardCode"/>
+        </actionGroup>
+        <!--Assert the price after applying gift card-->
+        <actionGroup ref="AssertStorefrontCheckoutPaymentSummaryTotalActionGroup" before="selectPaymentMethod" stepKey="customerAssertSummaryTotalAfterApplyGiftCard">
+            <argument name="orderTotal" value="$16.50"/>
+        </actionGroup>
+    </test>
+</tests>

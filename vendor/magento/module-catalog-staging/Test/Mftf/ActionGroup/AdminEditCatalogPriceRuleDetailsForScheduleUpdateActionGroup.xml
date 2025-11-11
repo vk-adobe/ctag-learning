@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+
+    <actionGroup name="AdminEditCatalogPriceRuleDetailsForScheduleUpdateActionGroup">
+        <annotations>
+            <description>Click on the "Catalog Price Rule tab" and edit the details of the catalog price rule.</description>
+        </annotations>
+
+        <!-- Scroll and open catalog price rules tab -->
+        <scrollTo selector="{{AdminStagingEditSection.catalogPriceTab}}" stepKey="scrollToCatalogPriceTab"/>
+        <waitForElementClickable selector="{{AdminStagingEditSection.catalogPriceTab}}" stepKey="waitForClickProductsTab" />
+        <click selector="{{AdminStagingEditSection.catalogPriceTab}}" stepKey="clickProductsTab"/>
+
+        <!-- Click on edit the catalog price rule from the data grid -->
+        <waitForElementClickable selector="{{AdminStagingDashboardSection.cmsPagesGridSelect}}" stepKey="waitForClickCatalogPriceSelect" />
+        <click selector="{{AdminStagingDashboardSection.cmsPagesGridSelect}}" stepKey="clickCatalogPriceSelect"/>
+        <waitForPageLoad time="30" stepKey="waitForCatalogPriceSelect"/>
+        <waitForElementClickable selector="{{AdminStagingDashboardSection.cmsPagesGridSelect}}" stepKey="waitForClickCatalogPriceViewEdit" />
+        <click selector="{{AdminStagingDashboardSection.cmsPagesGridViewEdit}}" stepKey="clickCatalogPriceViewEdit"/>
+
+        <!-- Edit the catalog price rule -->
+        <waitForElementVisible selector="{{AdminCatalogStagingSlideOutSection.categoryName}}" stepKey="waitForCategoryNameVisible"/>
+        <fillField selector="{{AdminCatalogStagingSlideOutSection.categoryName}}" userInput="EDITED_Rule04" stepKey="fillNewCatalogPriceRuleName"/>
+        <waitForElementVisible selector="{{AdminCategoryContentSection.description}}" stepKey="waitForFillUpdatedDescription"/>
+        <fillField selector="{{AdminCategoryContentSection.description}}"  userInput="EDITED_This is description for R4" stepKey="fillUpdatedDescription"/>
+    </actionGroup>
+</actionGroups>

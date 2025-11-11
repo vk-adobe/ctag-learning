@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminEditRelatedUpSellsCrossSellsProductForTheSimpleProductIfCreateNewUpdateTest">
+        <annotations>
+            <features value="CatalogStaging"/>
+            <stories value="Product Preview"/>
+            <title value="Edit data like Related Products, Up-Sells, and Cross-Sells for Simple product if create new schedule Update"/>
+            <description value="Edit data like Related Products, Up-Sells, and Cross-Sells for Simple product if create new schedule Update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4410"/>
+            <useCaseId value="AC-4410"/>
+            <group value="CatalogStaging"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="login"/>
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <createData entity="simpleProductDefault" stepKey="simpleProductOne">
+                <requiredEntity createDataKey="createCategory"/>
+                </createData>
+            <createData entity="simpleProductDefault" stepKey="createRelatedProduct">
+                <requiredEntity createDataKey="createCategory"/>
+                 </createData>
+            <createData entity="simpleProductDefault" stepKey="createUpSellsProduct">
+                <requiredEntity createDataKey="createCategory"/>
+                </createData>
+            <createData entity="simpleProductDefault" stepKey="createCrossSellsProduct">
+                <requiredEntity createDataKey="createCategory"/>
+                </createData>
+        </before>
+        <after>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <deleteData createDataKey="simpleProductOne" stepKey="deleteProduct"/>
+            <deleteData createDataKey="createRelatedProduct" stepKey="deleteRelatedProduct"/>
+            <deleteData createDataKey="createUpSellsProduct" stepKey="deleteUpSellProduct"/>
+            <deleteData createDataKey="createCrossSellsProduct" stepKey="deleteCrossSellProduct"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Open created simple product edit page on admin-->
+        <comment userInput="Open created simple product edit page on admin" stepKey="navigateToSimpleProductPage"/>
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToProductEditPage">
+            <argument name="productId" value="$simpleProductOne.id$"/>
+        </actionGroup>
+        <!--Schedule New Update-->
+        <comment userInput="Schedule New Update" stepKey="scheduleNewUpdate"/>
+        <generateDate date="+1 day" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+3 day" format="m/j/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="AdminFillScheduleUpdateWithoutSaving" stepKey="createNewScheduleUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+
+        <!--Add Related product-->
+        <actionGroup ref="AdminAddRelatedProductBySkuInStagingModalActionGroup" stepKey="addRelatedProduct">
+            <argument name="sku" value="$createRelatedProduct.sku$"/>
+        </actionGroup>
+
+        <!--Add CrossSell product-->
+        <actionGroup ref="AdminAddCrossSellProductBySkuInStagingModalActionGroup" stepKey="addCrossSellProduct">
+            <argument name="sku" value="$createCrossSellsProduct.sku$"/>
+        </actionGroup>
+
+        <!--Add UpSell product-->
+        <actionGroup ref="AdminAddUpSellProductBySkuInStagingModalActionGroup" stepKey="addUpsellProduct">
+            <argument name="sku" value="$createUpSellsProduct.sku$"/>
+        </actionGroup>
+
+        <!--Save created schedule update-->
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveProductScheduleUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+
+        <!--Click Edit/View for created update-->
+        <actionGroup ref="AdminClickEditViewForCreatedUpdateActionGroup" stepKey="clickViewEditForCreatedUpdate"/>
+
+        <!--Go to Related ,CrossSell , UpSell product section-->
+        <actionGroup ref="AdminGoToRelatedCrossSellUpSellSectionActionGroup" stepKey="GoToRelatedCrossSellUpSellSection"/>
+
+        <!--Verify Related ,CrossSell , UpSell product are saved -->
+        <waitForText selector="{{AdminProductFormRelatedUpSellCrossSellSection.relatedUpSellCrossSellProductStagingSectionText('catalogstaging_related')}}" userInput="$$createRelatedProduct.name$$" stepKey="assertRelatedProductText"/>
+        <waitForText selector="{{AdminProductFormRelatedUpSellCrossSellSection.relatedUpSellCrossSellProductStagingSectionText('catalogstaging_upsell')}}" userInput="$$createUpSellsProduct.name$$" stepKey="assertUpSellsProductText"/>
+        <waitForText selector="{{AdminProductFormRelatedUpSellCrossSellSection.relatedUpSellCrossSellProductStagingSectionText('catalogstaging_crosssell')}}" userInput="$$createCrossSellsProduct.name$$" stepKey="assertCrossSellsProductText"/>
+        <actionGroup ref="CliIndexerReindexActionGroup" stepKey="runIndexCronJobs">
+            <argument name="indices" value=""/>
+        </actionGroup>
+
+        <!--Click preview and verify new tab is opened-->
+        <actionGroup ref="AdminClickPreviewAndVerifyNewTabIsOpenedActionGroup" stepKey="clickPreviewAndVerifyNewTabIsOpened"/>
+        <actionGroup ref="WaitForStagingPreviewLoadedActionGroup" stepKey="waitForStagingPreviewFrameLoaded"/>
+
+        <!--Verify Related Product and Up-Sell are presented for original product page -->
+        <actionGroup ref="SwitchingOfIFrameWhenPreviewIsClickedActionGroup" stepKey="switchingOfIFrame"/>
+        <actionGroup ref="ScrollToUpSellSectionAtStorefrontActionGroup" stepKey="scrollToUpSellSection" />
+        <actionGroup ref="StorefrontAssertUpSellProductOnProductPageActionGroup" stepKey="seeUpSellProduct">
+            <argument name="productName" value="$$createUpSellsProduct.name$$"/>
+        </actionGroup>
+        <scrollTo selector="{{StorefrontProductRelatedProductsSection.relatedSection}}" stepKey="scrollToRelatedSection" />
+        <actionGroup ref="StorefrontAssertRelatedProductOnProductPageActionGroup" stepKey="seeRelatedProduct">
+            <argument name="productName" value="$$createRelatedProduct.name$$"/>
+        </actionGroup>
+
+        <!--Add original product to the shopping cart-->
+        <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addToCartFromStorefrontProductPage">
+            <argument name="productName" value="$$simpleProductOne.name$$"/>
+        </actionGroup>
+
+        <!--Open the shopping cart-->
+        <actionGroup ref="StorefrontClickOnMiniCartActionGroup" stepKey="clickMiniCart"/>
+        <actionGroup ref="StorefrontClickOnViewAndEditCartActionGroup" stepKey="clickViewAndEditCartButton"/>
+
+        <!--Verify Cross-sell is presented on the shopping cart page under cross-sell section-->
+        <actionGroup ref="AssertCrossSellProductOnShoppingCartPageActionGroup" stepKey="AssertCrossSellProductOnShoppingCartPage">
+            <argument name="productName" value="$$createCrossSellsProduct.name$$"/>
+        </actionGroup>
+         </test>
+</tests>

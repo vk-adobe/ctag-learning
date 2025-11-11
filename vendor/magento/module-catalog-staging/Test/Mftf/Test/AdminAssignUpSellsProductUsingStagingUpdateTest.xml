@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminAssignUpSellsProductUsingStagingUpdateTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Assign Up-Sells products using staging updates"/>
+            <title value="Assign Up-Sells using Product Scheduled Update"/>
+            <description value="Assign Up-Sells product using product schedule update and verify up-sells products listed in product page"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4362"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!-- create simple product1 -->
+            <createData entity="SimpleProduct" stepKey="createSimpleProduct1"/>
+            <!-- create simple product2 -->
+            <createData entity="SimpleProduct" stepKey="createSimpleProduct2"/>
+            <!-- create simple product3 -->
+            <createData entity="SimpleProduct" stepKey="createSimpleProduct3"/>
+            <!-- admin login -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <!-- delete product -->
+            <deleteData stepKey="deleteProduct1" createDataKey="createSimpleProduct1"/>
+            <deleteData stepKey="deleteProduct2" createDataKey="createSimpleProduct2"/>
+            <deleteData stepKey="deleteProduct3" createDataKey="createSimpleProduct3"/>
+            <!-- log out admin -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- open product for edit -->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToProductEditPage">
+            <argument name="productId" value="$createSimpleProduct1.id$"/>
+        </actionGroup>
+        <!--Schedule New Update-->
+        <generateDate date="+2 min" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+5 min" format="m/j/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="AdminFillScheduleUpdateWithoutSaving" stepKey="createNewScheduleUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+        <!--Add UpSell product2-->
+        <actionGroup ref="AdminAddUpSellProductBySkuInStagingModalActionGroup" stepKey="addUpsellProduct2">
+            <argument name="sku" value="$createSimpleProduct2.sku$"/>
+        </actionGroup>
+        <!--Add UpSell product3-->
+        <actionGroup ref="AdminAddUpSellProductBySkuInStagingModalActionGroup" stepKey="addUpsellProduct3">
+            <argument name="sku" value="$createSimpleProduct3.sku$"/>
+        </actionGroup>
+        <!--Save created schedule update-->
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveProductScheduleUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <!-- Open Product in Store Front Page -->
+        <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductInStoreFront1">
+            <argument name="product" value="$createSimpleProduct1$"/>
+        </actionGroup>
+        <dontSee stepKey="dontSeeUpSellsHeading1" selector="{{StorefrontProductUpSellProductsSection.upSellHeading}}" userInput="We found other products you might like!"/>
+        <dontSee selector="{{StorefrontProductUpSellProductsSection.upSellProducts}}" userInput="$$createSimpleProduct2.name$$" stepKey="dontSeeProduct2BeforeStageUpdateStart"/>
+        <dontSee selector="{{StorefrontProductUpSellProductsSection.upSellProducts}}" userInput="$$createSimpleProduct3.name$$" stepKey="dontSeeProduct3BeforeStageUpdateStart"/>
+        <!-- wait for schedule to start -->
+        <wait time="120" stepKey="waitScheduleToStart"/>
+        <!-- run cron twice -->
+        <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwiceToApplyStagingUpdateChanges"/>
+        <!-- Open Product in Store Front Page -->
+        <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductInStoreFront">
+            <argument name="product" value="$createSimpleProduct1$"/>
+        </actionGroup>
+        <!--Verify Up-Sell Products displayed in simple product1 page-->
+        <waitForText stepKey="seeTheUpSellHeading" selector="{{StorefrontProductUpSellProductsSection.upSellHeading}}" userInput="We found other products you might like!"/>
+        <actionGroup ref="StorefrontAssertUpSellProductOnProductPageActionGroup" stepKey="seeSimpleProduct2">
+            <argument name="productName" value="$$createSimpleProduct2.name$$"/>
+        </actionGroup>
+        <actionGroup ref="StorefrontAssertUpSellProductOnProductPageActionGroup" stepKey="seeSimpleProduct3">
+            <argument name="productName" value="$$createSimpleProduct3.name$$"/>
+        </actionGroup>
+        <wait time="120" stepKey="waitScheduleToEnd"/>
+        <!-- run cron twice -->
+        <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwiceToApplyStagingUpdateRollBack"/>
+        <!-- Open Product in Store Front Page again -->
+        <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductInStoreFrontAgain">
+            <argument name="product" value="$createSimpleProduct1$"/>
+        </actionGroup>
+        <dontSee stepKey="dontSeeUpSellsHeading" selector="{{StorefrontProductUpSellProductsSection.upSellHeading}}" userInput="We found other products you might like!"/>
+        <dontSee selector="{{StorefrontProductUpSellProductsSection.upSellProducts}}" userInput="$$createSimpleProduct2.name$$" stepKey="dontSeeProduct2"/>
+        <dontSee selector="{{StorefrontProductUpSellProductsSection.upSellProducts}}" userInput="$$createSimpleProduct3.name$$" stepKey="dontSeeProduct3"/>
+    </test>
+</tests>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminDeletePermanentUpdateForCatalogPriceRuleTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Staging updates"/>
+            <title value="Delete permanent Update for Catalog Price Rule"/>
+            <description value="Delete permanent Update for Catalog Price Rule"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4675"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!-- Login to Admin page -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!-- Delete all Catalog Price Rules -->
+            <actionGroup ref="AdminCatalogPriceRuleDeleteAllActionGroup" stepKey="deleteAllCatalogPriceRule"/>
+            <!-- Create Catalog Price Rule -->
+            <createData entity="_defaultCatalogRule" stepKey="createCatalogPriceRule"/>
+        </before>
+        <after>
+            <!-- Open Catalog Price Rule to delete Staging Update -->
+            <actionGroup ref="OpenCatalogPriceRuleActionGroup" stepKey="openCatalogPriceRuleToDeleteStagingUpdate">
+                <argument name="ruleName" value="$createCatalogPriceRule.name$"/>
+            </actionGroup>
+            <!-- Delete Catalog Price Rule -->
+            <deleteData createDataKey="createCatalogPriceRule" stepKey="deleteCatalogPriceRule"/>
+            <!-- Logout from Admin page -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        </after>
+        <!-- Open Catalog Price Rule for Edit -->
+        <actionGroup ref="OpenCatalogPriceRuleActionGroup" stepKey="openCatalogPriceRuleForEdit">
+            <argument name="ruleName" value="$createCatalogPriceRule.name$"/>
+        </actionGroup>
+        <!-- Create Staging Update for Catalog Price Rule -->
+        <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="PermanentUpdateStaging"/>
+        </actionGroup>
+        <!-- Save the update details and verify update is saved -->
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveFirstScheduleUpdateForProduct">
+            <argument name="staging" value="PermanentUpdateStaging"/>
+        </actionGroup>
+        <!-- Open Catalog Price Rule for Edit -->
+        <actionGroup ref="OpenCatalogPriceRuleActionGroup" stepKey="openCatalogPriceRuleForEditAgain">
+            <argument name="ruleName" value="$createCatalogPriceRule.name$"/>
+        </actionGroup>
+        <!--Edit the update >> Remove the existing Update >> delete the schedule and verify no update on catalog price rule page -->
+        <actionGroup ref="DeleteTheUpdateActionGroup" stepKey="DeleteTheUpdateActionGroup">
+            <argument name="fromStaging" value="PermanentUpdateStaging"/>
+            <argument name="slideOutHeadingTitle" value="Remove Catalog Price Rule from Update"/>
+            <argument name="warningMessageType" value="catalog price rule"/>
+        </actionGroup>
+   </test>
+</tests>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminDeleteScheduledPermanentUpdateForSimpleProductTest" extends="AdminDeleteScheduledTemporaryUpdateForSimpleProduct">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Delete scheduled permanent Update for Simple product"/>
+            <title value="Delete scheduled permanent Update for Simple product"/>
+            <description value="Delete scheduled permanent Update for Simple product"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4682"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!--Create the staging update-->
+            <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+                <argument name="stage" value="PermanentUpdateStaging"/>
+            </actionGroup>
+        </before>
+
+        <!--Delete the created product update-->
+        <actionGroup ref="DeleteTheUpdateActionGroup" stepKey="DeleteTheUpdateActionGroup">
+            <argument name="fromStaging" value="PermanentUpdateStaging"/>
+        </actionGroup>
+
+        <!-- Open Staging Update to edit from Staging Update Dashboard  -->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="openStagingUpdateToEdit">
+            <argument name="update" value="PermanentUpdateStaging"/>
+        </actionGroup>
+
+        <comment userInput="BIC workaround" stepKey="waitForUpdateToEnd"/>
+        <comment userInput="BIC workaround" stepKey="openProductFromCategoryAfterUpdateEnd"/>
+        <comment userInput="BIC workaround" stepKey="seeProductNameAfterUpdateEnd"/>
+    </test>
+</tests>

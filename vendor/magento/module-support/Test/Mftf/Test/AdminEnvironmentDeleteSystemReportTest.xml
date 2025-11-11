@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminEnvironmentDeleteSystemReportTest">
+        <annotations>
+            <features value="SystemReports"/>
+            <stories value="Delete System Reports Via Backend"/>
+            <title value="Admin delete environment system report"/>
+            <description value="Admin create environment system report and verify environment info and mysql status is present inside the system report"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-3914"/>
+            <group value="report"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="LoginAsAdmin"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Navigate To System Report-->
+        <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage"/>
+        <!--Create System Report-->
+        <actionGroup ref="AdminCreateSystemReportActionGroup" stepKey="adminCreateEnvironmentReportInSystemReport">
+            <argument name="groupField" value="Environment"/>
+        </actionGroup>
+        <!--Verify System Report-->
+        <actionGroup ref="AdminVerifyCreatedReportPresentInSystemReportGridActionGroup" stepKey="adminVerifyCreatedReportIsPresentInsideTheSystemReportGrid">
+            <argument name="reportNameInGrid" value="Environment"/>
+        </actionGroup>
+        <!--Select report Under Grid-->
+        <actionGroup ref="AdminSelectCreatedReportActionGroup" stepKey="adminSelectCreatedReportInTheSystemReportGrid">
+            <argument name="reportGroup" value="Environment"/>
+        </actionGroup>
+        <!--Click On Delete button-->
+        <waitForElementVisible selector="{{SystemReportSection.delete}}" stepKey="waitForDeleteSystemReportsButton"/>
+        <click selector="{{SystemReportSection.delete}}" stepKey="clickDelete"/>
+        <!--Click On OK button-->
+        <waitForElementVisible selector="{{SystemReportSection.ok}}" stepKey="waitForOkSystemReportsButton"/>
+        <click selector="{{SystemReportSection.ok}}" stepKey="clickOk"/>
+        <!--Verify Success Message-->
+        <waitForText userInput="The system report has been deleted" stepKey="successMessageIsDisplayed"/>
+    </test>
+</tests>

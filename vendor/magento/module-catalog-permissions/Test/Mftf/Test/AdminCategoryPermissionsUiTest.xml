@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/************************************************************************
+ *
+ * ADOBE CONFIDENTIAL
+ * ___________________
+ *
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ * ************************************************************************
+ */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCategoryPermissionsUiTest">
+        <annotations>
+            <features value="CatalogPermissions"/>
+            <stories value="Category Permissions"/>
+            <title value="Category Permissions UI test"/>
+            <description value="Verifies Category Permissions UI functionality"/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="AC-12433"/>
+            <useCaseId value="ACP2E-3094"/>
+            <group value="catalog_permissions"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleSubCategory" stepKey="createCategory"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup1"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup2"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup3"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup4"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup5"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup6"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup7"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup8"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup9"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup10"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup11"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup12"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup13"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup14"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup15"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup16"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup17"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup18"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup19"/>
+            <createData entity="CustomCustomerGroup" stepKey="customerGroup20"/>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <actionGroup ref="EnableCatalogCategoryPermissionActionGroup" stepKey="enableCatalogCategoryPermission"/>
+        </before>
+        <after>
+            <actionGroup ref="OpenCategoryFromCategoryTreeActionGroup" stepKey="goToCategoryAdminPage2">
+                <argument name="category" value="$createCategory.name$"/>
+            </actionGroup>
+            <actionGroup ref="AdminCategoriesOpenCategoryPermissionsSectionActionGroup" stepKey="openCategoryPermissionsSection"/>
+            <actionGroup ref="AdminDataGridDeleteCustomPerPageActionGroup" stepKey="deleteCustomAddedPerPage">
+                <argument name="perPage" value="CategoryPermissionsPageSize.two"/>
+            </actionGroup>
+            <actionGroup ref="DisableCatalogCategoryPermissionActionGroup" stepKey="disableCatalogCategoryPermission"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <deleteData createDataKey="customerGroup1" stepKey="deleteCustomerGroup1"/>
+            <deleteData createDataKey="customerGroup2" stepKey="deleteCustomerGroup2"/>
+            <deleteData createDataKey="customerGroup3" stepKey="deleteCustomerGroup3"/>
+            <deleteData createDataKey="customerGroup4" stepKey="deleteCustomerGroup4"/>
+            <deleteData createDataKey="customerGroup5" stepKey="deleteCustomerGroup5"/>
+            <deleteData createDataKey="customerGroup6" stepKey="deleteCustomerGroup6"/>
+            <deleteData createDataKey="customerGroup7" stepKey="deleteCustomerGroup7"/>
+            <deleteData createDataKey="customerGroup8" stepKey="deleteCustomerGroup8"/>
+            <deleteData createDataKey="customerGroup9" stepKey="deleteCustomerGroup9"/>
+            <deleteData createDataKey="customerGroup10" stepKey="deleteCustomerGroup10"/>
+            <deleteData createDataKey="customerGroup11" stepKey="deleteCustomerGroup11"/>
+            <deleteData createDataKey="customerGroup12" stepKey="deleteCustomerGroup12"/>
+            <deleteData createDataKey="customerGroup13" stepKey="deleteCustomerGroup13"/>
+            <deleteData createDataKey="customerGroup14" stepKey="deleteCustomerGroup14"/>
+            <deleteData createDataKey="customerGroup15" stepKey="deleteCustomerGroup15"/>
+            <deleteData createDataKey="customerGroup16" stepKey="deleteCustomerGroup16"/>
+            <deleteData createDataKey="customerGroup17" stepKey="deleteCustomerGroup17"/>
+            <deleteData createDataKey="customerGroup18" stepKey="deleteCustomerGroup18"/>
+            <deleteData createDataKey="customerGroup19" stepKey="deleteCustomerGroup19"/>
+            <deleteData createDataKey="customerGroup20" stepKey="deleteCustomerGroup20"/>
+        </after>
+        <actionGroup ref="OpenCategoryFromCategoryTreeActionGroup" stepKey="goToCategoryAdminPage">
+            <argument name="category" value="$createCategory.name$"/>
+        </actionGroup>
+        <actionGroup ref="AdminAddCategoryPermissionsActionGroup" stepKey="addCategoryPermissionsForAllCustomers">
+            <argument name="permissionNumber" value="1"/>
+            <argument name="customerGroup" value="All Customer Groups"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="deny"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AdminAddCategoryPermissionsActionGroup" stepKey="addCategoryPermissionsForNotLoggedInGroup">
+            <argument name="permissionNumber" value="2"/>
+            <argument name="customerGroup" value="NOT LOGGED IN"/>
+            <argument name="browsingCategoryPermission" value="deny"/>
+            <argument name="displayProductPricesPermission" value="deny"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AdminAddCategoryPermissionsActionGroup" stepKey="addCategoryPermissionsForCustomerGroup16">
+            <argument name="permissionNumber" value="3"/>
+            <argument name="customerGroup" value="$customerGroup16.code$"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AdminAddCategoryPermissionsActionGroup" stepKey="addCategoryPermissionsForCustomerGroup18">
+            <argument name="permissionNumber" value="4"/>
+            <argument name="customerGroup" value="$customerGroup18.code$"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="allow"/>
+        </actionGroup>
+        <actionGroup ref="AdminAddCategoryPermissionsActionGroup" stepKey="addCategoryPermissionsForCustomerGroup20">
+            <argument name="permissionNumber" value="5"/>
+            <argument name="customerGroup" value="$customerGroup20.code$"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AdminSaveCategoryFormActionGroup" stepKey="saveCategoryPermissions"/>
+        <actionGroup ref="OpenCategoryFromCategoryTreeActionGroup" stepKey="goToCategoryAdminPage2">
+            <argument name="category" value="$createCategory.name$"/>
+        </actionGroup>
+        <actionGroup ref="AdminCategoriesOpenCategoryPermissionsSectionActionGroup" stepKey="openCategoryPermissionsSection"/>
+        <actionGroup ref="AdminDataGridSelectCustomPerPageActionGroup" stepKey="select2ItemsPerPage">
+            <argument name="perPage" value="CategoryPermissionsPageSize.two"/>
+        </actionGroup>
+        <actionGroup ref="AdminGridAssertTotalPageCountActionGroup" stepKey="assertTotalPageCount">
+            <argument name="expectedTotalPageCount" value="3"/>
+        </actionGroup>
+        <seeNumberOfElements selector="{{AdminCategoryPermissionsSection.permissions}}" userInput="2" stepKey="seeCorrectNumberOnPage1"/>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForCustomerGroup20">
+            <argument name="position" value="1"/>
+            <argument name="customerGroup" value="$customerGroup20.code$"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForCustomerGroup18">
+            <argument name="position" value="2"/>
+            <argument name="customerGroup" value="$customerGroup18.code$"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="allow"/>
+        </actionGroup>
+        <actionGroup ref="AdminGridGoToNextPageActionGroup" stepKey="goToPage2"/>
+        <seeNumberOfElements selector="{{AdminCategoryPermissionsSection.permissions}}" userInput="2" stepKey="seeCorrectNumberOnPage2"/>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForCustomerGroup16">
+            <argument name="position" value="1"/>
+            <argument name="customerGroup" value="$customerGroup16.code$"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForNotLoggedInGroup">
+            <argument name="position" value="2"/>
+            <argument name="customerGroup" value="NOT LOGGED IN"/>
+            <argument name="browsingCategoryPermission" value="deny"/>
+            <argument name="displayProductPricesPermission" value="deny"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AdminGridGoToNextPageActionGroup" stepKey="goToPage3"/>
+        <seeNumberOfElements selector="{{AdminCategoryPermissionsSection.permissions}}" userInput="1" stepKey="seeCorrectNumberOnPage3"/>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForAllCustomerGroups">
+            <argument name="position" value="1"/>
+            <argument name="customerGroup" value="All Customer Groups"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="deny"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AdminDataGridSelectCustomPerPageActionGroup" stepKey="select20ItemsPerPage">
+            <argument name="perPage" value="CategoryPermissionsPageSize.twenty"/>
+        </actionGroup>
+        <seeNumberOfElements selector="{{AdminCategoryPermissionsSection.permissions}}" userInput="5" stepKey="seeCorrectNumberOnPage1N2"/>
+        <actionGroup ref="AdminDataGridSelectCustomPerPageActionGroup" stepKey="select2ItemsPerPageN2">
+            <argument name="perPage" value="CategoryPermissionsPageSize.two"/>
+        </actionGroup>
+        <seeNumberOfElements selector="{{AdminCategoryPermissionsSection.permissions}}" userInput="2" stepKey="seeCorrectNumberOnPage1N3"/>
+        <actionGroup ref="AdminDeleteCategoryPermissionsActionGroup" stepKey="deleteCategoryPermissionForCustomerGroup20">
+            <argument name="permissionNumber" value="2"/>
+        </actionGroup>
+        <actionGroup ref="AdminGridAssertTotalPageCountActionGroup" stepKey="assertTotalPageCountN2">
+            <argument name="expectedTotalPageCount" value="2"/>
+        </actionGroup>
+        <actionGroup ref="AdminGridGoToNextPageActionGroup" stepKey="goToPage2N2"/>
+        <actionGroup ref="AdminUpdateCategoryPermissionsActionGroup" stepKey="updateCategoryPermissionsForAllCustomers">
+            <argument name="permissionNumber" value="1"/>
+            <argument name="customerGroup" value="All Customer Groups"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AdminSaveCategoryFormActionGroup" stepKey="saveCategoryPermissions2"/>
+        <actionGroup ref="OpenCategoryFromCategoryTreeActionGroup" stepKey="goToCategoryAdminPageN2">
+            <argument name="category" value="$createCategory.name$"/>
+        </actionGroup>
+        <actionGroup ref="AdminCategoriesOpenCategoryPermissionsSectionActionGroup" stepKey="openCategoryPermissionsSectionN2"/>
+        <actionGroup ref="AdminGridAssertTotalPageCountActionGroup" stepKey="assertTotalPageCountN3">
+            <argument name="expectedTotalPageCount" value="2"/>
+        </actionGroup>
+        <seeNumberOfElements selector="{{AdminCategoryPermissionsSection.permissions}}" userInput="2" stepKey="seeCorrectNumberOnPage1N4"/>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForCustomerGroup18N2">
+            <argument name="position" value="1"/>
+            <argument name="customerGroup" value="$customerGroup18.code$"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="allow"/>
+        </actionGroup>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForCustomerGroup16N2">
+            <argument name="position" value="2"/>
+            <argument name="customerGroup" value="$customerGroup16.code$"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AdminGridGoToNextPageActionGroup" stepKey="goToPage2N3"/>
+        <seeNumberOfElements selector="{{AdminCategoryPermissionsSection.permissions}}" userInput="2" stepKey="seeCorrectNumberOnPage2N2"/>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForNotLoggedInGroupN2">
+            <argument name="position" value="1"/>
+            <argument name="customerGroup" value="NOT LOGGED IN"/>
+            <argument name="browsingCategoryPermission" value="deny"/>
+            <argument name="displayProductPricesPermission" value="deny"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+        <actionGroup ref="AssertAdminCategoryPermissionsSeePermissionActionGroup" stepKey="assertCategoryPermissionForAllCustomerGroupsN2">
+            <argument name="position" value="2"/>
+            <argument name="customerGroup" value="All Customer Groups"/>
+            <argument name="browsingCategoryPermission" value="allow"/>
+            <argument name="displayProductPricesPermission" value="allow"/>
+            <argument name="addToCartPermission" value="deny"/>
+        </actionGroup>
+    </test>
+</tests>

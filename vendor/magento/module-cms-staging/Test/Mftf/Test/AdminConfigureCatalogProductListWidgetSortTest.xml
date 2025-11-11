@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="AdminConfigureCatalogProductListWidgetSortTest">
+    <annotations>
+      <stories value="Admin Configures catalog product list widget sort order."/>
+      <features value="Cms"/>
+      <title value="Admin Configures catalog product list widget sort order in backend and validate it does match in the frontend."/>
+      <description value="Admin Configures the catalog product list widget sort order in backend and validate it should match the sorted order in storefront."/>
+      <severity value="MAJOR"/>
+      <testCaseId value="AC-5684"/>
+    </annotations>
+    <before>
+      <!--Admin logs in and create 1 root category 3 products and assign created products to category -->
+      <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+      <!--Create Category-->
+      <createData entity="NewRootCategory" stepKey="createAnchorCategory"/>
+      <!--Create SubCategory-->
+      <createData entity="SubCategoryWithParent" stepKey="createCategory">
+        <requiredEntity createDataKey="createAnchorCategory"/>
+      </createData>
+      <!-- Select the root category for Main Website Store-->
+      <actionGroup ref="UpdateRootCategoryForStoresActionGroup" stepKey="UpdateRootCategoryForStores">
+        <argument name="rootCategoryName" value="$$createAnchorCategory.name$$"/>
+      </actionGroup>
+      <!--Create 3 simple products and assign it to created SubCategory-->
+      <createData entity="_defaultProduct" stepKey="createSimpleProduct1">
+        <requiredEntity createDataKey="createCategory"/>
+      </createData>
+      <createData entity="_defaultProduct" stepKey="createSimpleProduct2">
+        <requiredEntity createDataKey="createCategory"/>
+      </createData>
+      <createData entity="_defaultProduct" stepKey="createSimpleProduct3">
+        <requiredEntity createDataKey="createCategory"/>
+      </createData>
+    </before>
+    <after>
+      <actionGroup ref="UpdateRootCategoryForStoresActionGroup" stepKey="UpdateRootCategoryForStoresToDefault">
+        <argument name="rootCategoryName" value="Default Category"/>
+      </actionGroup>
+      <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+      <deleteData createDataKey="createAnchorCategory" stepKey="deleteAnchorCategory"/>
+      <deleteData createDataKey="createSimpleProduct1" stepKey="deleteSimpleProduct1"/>
+      <deleteData createDataKey="createSimpleProduct2" stepKey="deleteSimpleProduct2"/>
+      <deleteData createDataKey="createSimpleProduct3" stepKey="deleteSimpleProduct3"/>
+      <deleteData createDataKey="createSimpleTestPage" stepKey="deleteSimpleTestPage"/>
+    </after>
+    <!-- Admin navigates to Category-->
+    <actionGroup ref="AdminOpenCategoryPageActionGroup" stepKey="adminOpenCategoryPage"/>
+    <!-- Admin expands the selected Category-->
+    <actionGroup ref="AdminCategoriesOpenCategoryActionGroup" stepKey="adminExpandsSelectedCategory">
+      <argument name="category" value="$$createCategory$$"/>
+    </actionGroup>
+    <!-- Admin rearranges the products in the category to be displayed on the storefront -->
+    <actionGroup ref="AdminDynamicSortAssignProductsToFirstAndLastPositionActionGroup" stepKey="adminRearrangesProductsInCategoryByClicks">
+      <argument name="product1" value="$$createSimpleProduct1.name$$"/>
+      <argument name="product3" value="$$createSimpleProduct3.name$$"/>
+    </actionGroup>
+    <createData entity="_defaultCmsPage" stepKey="createSimpleTestPage">
+      <field key="content">{{widget type="Magento\CatalogWidget\Block\Product\ProductsList" show_pager="0" products_count="10" template="Magento_CatalogWidget::product/widget/content/grid.phtml" conditions_encoded="^[`1`:^[`type`:`Magento||CatalogWidget||Model||Rule||Condition||Combine`,`aggregator`:`all`,`value`:`1`,`new_child`:``^],`1--1`:^[`type`:`Magento||CatalogWidget||Model||Rule||Condition||Product`,`attribute`:`category_ids`,`operator`:`==`,`value`:`$$createCategory.id$$`^]^]"}}</field>
+    </createData>
+    <actionGroup ref="CliIndexerReindexActionGroup" stepKey="adminReindexPostSavingCategory">
+      <argument name="indices" value=""/>
+    </actionGroup>
+    <actionGroup ref="CliCacheFlushActionGroup" stepKey="adminFlushesCachePostSavingCategory">
+      <argument name="tags" value="config full_page"/>
+    </actionGroup>
+    <!-- Guest navigates to the created page on Storefront -->
+    <actionGroup ref="StorefrontNavigateToCategoryUrlActionGroup" stepKey="guestOpensCategoryPage">
+      <argument name="categoryUrl" value="$$createCategory.custom_attributes[url_key]$$"/>
+    </actionGroup>
+    <!-- Guest Should view all three products in category in sorted order as per the indexing in the category -->
+    <actionGroup ref="StorefrontAssertProductsInCategoryPageAsPerSetPositionInBackendActionGroup" stepKey="guestViewsTheArrangedProduct1OnStorefrontCategoryPage">
+      <argument name="product" value="$$createSimpleProduct1.name$$"/>
+      <argument name="position" value="1"/>
+    </actionGroup>
+    <actionGroup ref="StorefrontAssertProductsInCategoryPageAsPerSetPositionInBackendActionGroup" stepKey="guestViewsTheArrangedProduct2OnStorefrontCategoryPage">
+      <argument name="product" value="$$createSimpleProduct2.name$$"/>
+      <argument name="position" value="2"/>
+    </actionGroup>
+    <actionGroup ref="StorefrontAssertProductsInCategoryPageAsPerSetPositionInBackendActionGroup" stepKey="guestViewsTheArrangedProduct3OnStorefrontCategoryPage">
+      <argument name="product" value="$$createSimpleProduct3.name$$"/>
+      <argument name="position" value="3"/>
+    </actionGroup>
+    <!-- Admin navigates back to Category-->
+    <actionGroup ref="AdminOpenCategoryPageActionGroup" stepKey="adminOpenCategoryPageForSecondRepositioningOfProducts"/>
+    <!-- Admin expands the selected Category-->
+    <actionGroup ref="AdminCategoriesOpenCategoryActionGroup" stepKey="adminExpandsSelectedCategoryForSecondRepositioningOfProducts">
+      <argument name="category" value="$$createCategory$$"/>
+    </actionGroup>
+    <!-- Admin rearranges the products in the category to be displayed on the storefront -->
+    <actionGroup ref="AdminDynamicSortAssignProductsToFirstAndLastPositionActionGroup" stepKey="adminRearrangesProductsInCategoryBackToOriginal">
+      <argument name="product1" value="$$createSimpleProduct3.name$$"/>
+      <argument name="product3" value="$$createSimpleProduct1.name$$"/>
+    </actionGroup>
+    <actionGroup ref="CliIndexerReindexActionGroup" stepKey="adminReindexPostSecondRepositioningOfProducts">
+      <argument name="indices" value=""/>
+    </actionGroup>
+    <actionGroup ref="CliCacheFlushActionGroup" stepKey="adminFlushesCachePostSecondRepositioningOfProducts">
+      <argument name="tags" value="config full_page"/>
+    </actionGroup>
+    <!-- Admin resets the product positions and verifies the order of the page in the Storefront -->
+    <actionGroup ref="StorefrontNavigateToCategoryUrlActionGroup" stepKey="openCategoryPageOnStorefrontToResetTheIndexes">
+      <argument name="categoryUrl" value="$$createCategory.custom_attributes[url_key]$$"/>
+    </actionGroup>
+    <!-- Guest should see all three products in category in sorted order according to new indexes -->
+    <actionGroup ref="StorefrontAssertProductsInCategoryPageAsPerSetPositionInBackendActionGroup" stepKey="guestViewsTheArrangedProduct1OnStorefrontCategoryPagePostSorting">
+      <argument name="product" value="$$createSimpleProduct1.name$$"/>
+      <argument name="position" value="3"/>
+    </actionGroup>
+    <actionGroup ref="StorefrontAssertProductsInCategoryPageAsPerSetPositionInBackendActionGroup" stepKey="guestViewsTheArrangedProduct2OnStorefrontCategoryPagePostSorting">
+      <argument name="product" value="$$createSimpleProduct2.name$$"/>
+      <argument name="position" value="2"/>
+    </actionGroup>
+    <actionGroup ref="StorefrontAssertProductsInCategoryPageAsPerSetPositionInBackendActionGroup" stepKey="guestViewsTheArrangedProduct3OnStorefrontCategoryPagePostSorting">
+      <argument name="product" value="$$createSimpleProduct3.name$$"/>
+      <argument name="position" value="1"/>
+    </actionGroup>
+  </test>
+</tests>

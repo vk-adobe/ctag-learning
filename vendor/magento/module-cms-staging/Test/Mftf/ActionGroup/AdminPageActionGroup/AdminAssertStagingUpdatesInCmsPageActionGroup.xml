@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminAssertStagingUpdatesInCmsPageActionGroup">
+        <arguments>
+            <argument name="fromStaging"/>
+            <argument name="toStaging"/>
+        </arguments>
+        <click selector="{{AdminRemoveFromUpdateSection.moveToAnotherUpdate}}" stepKey="clickMoveToAnotherUpdate"/>
+        <fillField selector="{{AdminRemoveFromUpdateSection.searchStagingName}}" userInput="{{toStaging.updateName}}" stepKey="fillSearchStagingName"/>
+        <click selector="{{AdminRemoveFromUpdateSection.submitSearch}}" stepKey="clickSubmitSearchForDisabled"/>
+        <click selector="{{AdminRemoveFromUpdateSection.selectMoveToAnotherUpdate(toStaging.updateName)}}" stepKey="clickSelectAssignToExistingUpdate"/>
+        <click selector="{{AdminRemoveFromUpdateSection.done}}" stepKey="clickDone"/>
+        <waitForElementNotVisible selector="{{AdminRemoveFromUpdateSection.title}}" stepKey="panelIsClosed"/>
+        <waitForElementNotVisible selector="{{AdminScheduledChangesSection.scheduleDetails(fromStaging.updateName)}}" stepKey="dontSeePreviousUpdate"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(toStaging.updateName)}}" userInput="{{toStaging.updateName}}" stepKey="seeUpdateName"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(toStaging.updateDescription)}}" userInput="{{toStaging.updateDescription}}" stepKey="seeUpdateDescription"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleViewEdit(toStaging.updateName)}}" userInput="View/Edit" stepKey="seeUpdateViewAneEdit"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleActions(toStaging.updateName, 'Preview')}}" userInput="Preview" stepKey="seeUpdatePreview"/>
+    </actionGroup>
+</actionGroups>

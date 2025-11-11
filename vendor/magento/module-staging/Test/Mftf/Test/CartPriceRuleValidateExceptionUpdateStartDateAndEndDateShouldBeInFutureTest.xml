@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="CartPriceRuleValidateExceptionUpdateStartDateAndEndDateShouldBeInFutureTest">
+        <annotations>
+            <features value="StagingAndPreview"/>
+            <stories value="Cart Price Rule Validate exception Update Start Date and End Date should be in future, cannot be in past"/>
+            <title value="Cart Price Rule Validate exception Update Start Date and End Date should be in future, cannot be in past"/>
+            <description value="Cart Price Rule Validate exception Update Start Date and End Date should be in future, cannot be in past"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4285"/>
+        </annotations>
+        <before>
+            <!-- Create simple product -->
+            <createData entity="SimpleProduct2" stepKey="createProduct">
+                <field key="price">10.00</field>
+            </createData>
+            <!-- Login as admin -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!-- Create a cart price rule -->
+            <actionGroup ref="AdminCreateCartPriceRuleActionGroup" stepKey="createCartPriceRule">
+                <argument name="ruleName" value="TestCartPriceRule"/>
+            </actionGroup>
+        </before>
+        <after>
+            <!-- Delete a cart price rule -->
+            <actionGroup ref="AdminDeleteCartPriceRuleActionGroup" stepKey="deleteCartPriceRule">
+                <argument name="ruleName" value="TestCartPriceRule"/>
+            </actionGroup>
+            <!-- Delete simple product -->
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <!-- Admin log out -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="amOnCartPriceList"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRule">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule" after="fillStagingUpdate"/>
+        <waitForText userInput="error: : The Future Update End Time is invalid. It can't be earlier than the current time." stepKey="errorMessage"/>
+
+        <!-- Edit start and end date -->
+        <generateDate date="+2 day" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="-4 day" format="m/j/Y g:i A" stepKey="generateEndDate"/>
+        <fillField selector="{{AdminStagingSlideOutSection.startDate}}" userInput="{$generateStartDate}" stepKey="fillStartDate"/>
+        <fillField selector="{{AdminStagingSlideOutSection.endDate}}" userInput="{$generateEndDate}" stepKey="fillEndDate"/>
+
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule1"/>
+        <waitForText userInput="error: : The Future Update End Time is invalid. It can't be the same time or earlier than the current time." stepKey="errorMessage1"/>
+    </test>
+</tests>

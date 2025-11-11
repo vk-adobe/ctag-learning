@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+    All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminUserWithAccessToOnlyOneStoreTest">
+        <annotations>
+            <features value="AdminGws"/>
+            <stories value="Restrict users"/>
+            <title value="Admin user with access to only one store"/>
+            <description value="Admin user with access to only one store verifies product name as per store view scope"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-5276"/>
+        </annotations>
+        <before>
+            <!--Login as admin-->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!--Create new store-->
+            <actionGroup ref="AdminCreateNewStoreGroupActionGroup" stepKey="adminCreateNewStore">
+                <argument name="website" value="Main Website"/>
+                <argument name="storeGroupName" value="{{NewStoreData.name}}"/>
+                <argument name="storeGroupCode" value="{{NewStoreData.code}}"/>
+            </actionGroup>
+            <!--Create new store view-->
+            <actionGroup ref="AdminCreateStoreViewActionGroup" stepKey="adminCreateStoreView">
+                <argument name="StoreGroup" value="NewStoreData"/>
+                <argument name="customStore" value="NewStoreViewData"/>
+            </actionGroup>
+        </before>
+        <after>
+            <!--Logout as created new user-->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromNewUser"/>
+            <!--Login as admin again-->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdminAgain"/>
+            <!--Delete simple product-->
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteSimpleProduct"/>
+            <!--Delete created store-->
+            <actionGroup ref="AdminDeleteStoreActionGroup" stepKey="deleteCreatedStore">
+                <argument name="storeName" value="{{NewStoreData.name}}"/>
+            </actionGroup>
+            <!--Delete created new user-->
+            <actionGroup ref="AdminDeleteCreatedUserActionGroup" stepKey="deleteCreatedUser">
+                <argument name="user" value="NewAdminUser"/>
+            </actionGroup>
+            <!--Delete user role-->
+            <actionGroup ref="AdminDeleteUserRoleWithSpecifiedPermissionActionGroup" stepKey="deleteUserRole">
+                <argument name="role" value="RestrictedAdminRole"/>
+            </actionGroup>
+            <!--Logout as admin again-->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdminAgain"/>
+        </after>
+        <!--Create user role with access only to new store-->
+        <actionGroup ref="AdminCreateUserRoleWithScopeActionGroup" stepKey="createUserRole">
+            <argument name="role" value="RestrictedAdminRole"/>
+            <argument name="scopeName" value="{{NewStoreData.name}}"/>
+        </actionGroup>
+        <!--Create new user assigned to user role-->
+        <actionGroup ref="AdminCreateUserWithRoleActionGroup" stepKey="createNewUser">
+            <argument name="role" value="RestrictedAdminRole"/>
+            <argument name="user" value="NewAdminUser"/>
+        </actionGroup>
+        <!--Create simple product-->
+        <createData entity="SimpleProduct" stepKey="createSimpleProduct"/>
+        <!--Re-index-->
+        <actionGroup ref="CliIndexerReindexActionGroup" stepKey="performReindex">
+            <argument name="indices" value=""/>
+        </actionGroup>
+        <!--Clear cache-->
+        <actionGroup ref="CliCacheCleanActionGroup" stepKey="cleanInvalidatedCaches">
+            <argument name="tags" value="config full_page"/>
+        </actionGroup>
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openProductPageToEdit">
+            <argument name="productId" value="$createSimpleProduct.id$"/>
+        </actionGroup>
+        <actionGroup ref="AddWebsiteToProductActionGroup" stepKey="updateSimpleProductAddingWebsiteCreated">
+            <argument name="website" value="{{_defaultWebsite.name}}"/>
+        </actionGroup>
+        <!--Logout as admin-->
+        <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        <!--Login as created new user-->
+        <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsNewUser">
+            <argument name="username" value="{{NewAdminUser.username}}"/>
+            <argument name="password" value="{{NewAdminUser.password}}"/>
+        </actionGroup>
+        <!--Navigate and open product page-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openProductPage">
+            <argument name="productId" value="$createSimpleProduct.id$"/>
+        </actionGroup>
+        <!--Switch scope to new store view-->
+        <actionGroup ref="AdminSwitchStoreViewScopeActionGroup" stepKey="switchToNewStoreView">
+            <argument name="storeView" value="NewStoreViewData.name"/>
+        </actionGroup>
+        <!--Edit product name as per new store view scope-->
+        <actionGroup ref="AdminChangeProductNameAsPerStoreViewScopeActionGroup" stepKey="editProductName">
+            <argument name="productName" value="NewProductName"/>
+        </actionGroup>
+        <!--Save edited product name-->
+        <actionGroup ref="SaveProductFormActionGroup" stepKey="saveProduct"/>
+        <!--Assert product name as per new store view scope-->
+        <seeInField selector="{{AdminProductFormSection.productName}}" userInput="NewProductName" stepKey="assertProductName"/>
+    </test>
+</tests>

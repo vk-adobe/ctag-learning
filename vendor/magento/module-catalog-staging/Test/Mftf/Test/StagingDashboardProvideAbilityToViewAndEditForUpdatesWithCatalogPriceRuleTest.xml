@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StagingDashboardProvideAbilityToViewAndEditForUpdatesWithCatalogPriceRuleTest">
+        <annotations>
+            <features value="CatalogStaging"/>
+            <stories value="Staging Dashboard provide ability to View/Edit for Updates with Catalog Price Rule"/>
+            <title value="Staging Dashboard provide ability to View/Edit for Updates with Catalog Price Rule"/>
+            <description value="Staging Dashboard provide ability to View/Edit for Updates with Catalog Price Rule"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4422"/>
+        </annotations>
+
+        <before>
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <createData entity="productWithHTMLEntityOne" stepKey="createProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+
+            <!--Create Catalog Rule-->
+            <actionGroup ref="AdminOpenNewCatalogPriceRuleFormPageActionGroup" stepKey="startCreatingFirstPriceRule"/>
+            <actionGroup ref="AdminCatalogPriceRuleFillMainInfoActionGroup" stepKey="fillMainInfoForFirstPriceRule">
+                <argument name="groups" value="'General'"/>
+            </actionGroup>
+            <actionGroup ref="AdminFillCatalogRuleConditionActionGroup" stepKey="createCatalogPriceRule">
+                <argument name="conditionValue" value="$createCategory.id$"/>
+            </actionGroup>
+            <actionGroup ref="AdminCatalogPriceRuleFillActionsActionGroup" stepKey="fillActionsForThirdPriceRule"/>
+            <actionGroup ref="AdminCatalogPriceRuleSaveAndApplyActionGroup" stepKey="clickSaveAndApplyRule"/>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer" />
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <!-- Delete the rule -->
+            <actionGroup ref="RemoveCatalogPriceRuleActionGroup" stepKey="deleteCatalogPriceRule">
+                <argument name="ruleName" value="{{_defaultCatalogRule.name}}"/>
+            </actionGroup>
+
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        </after>
+
+        <!-- Open Catalog Price Rule for Edit -->
+        <actionGroup ref="OpenCatalogPriceRuleActionGroup" stepKey="openCatalogPriceRuleForEdit">
+            <argument name="ruleName" value="{{_defaultCatalogRule.name}}"/>
+        </actionGroup>
+
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="PermanentUpdateStaging"/>
+        </actionGroup>
+
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+
+        <!-- Open Staging Update to edit from Staging Update Dashboard  -->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="openStagingUpdateToEdit">
+            <argument name="update" value="PermanentUpdateStaging"/>
+        </actionGroup>
+
+        <!-- Scroll to open catalog price rules tab and edit the details of catalog price rule -->
+        <actionGroup ref="AdminEditCatalogPriceRuleDetailsForScheduleUpdateActionGroup" stepKey="openAndEditCatalogPriceRuleDetails" />
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveNewCatalogPriceRule"/>
+
+        <!-- Open Staging Update Dashboard  -->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="openNewStagingUpdateToEdit">
+            <argument name="update" value="PermanentUpdateStaging"/>
+        </actionGroup>
+    </test>
+</tests>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="AdminCreateSeparateTemporaryUpdateForBundleProductToChangeChildProductsAssignmentTest">
+    <annotations>
+      <features value="BundleProductStaging"/>
+      <stories value="Create scheduled Bundle product updates"/>
+      <title value="Admin Create separate temporary Bundle Product to change child Products assignment"/>
+      <description value="Admin verify that Merchant can successfully create separate temporary Update for Bundle Product to change child Products assignment"/>
+      <severity value="MAJOR"/>
+      <testCaseId value="AC-7342"/>
+    </annotations>
+    <before>
+      <createData entity="_defaultCategory" stepKey="createCategory"/>
+      <createData entity="ApiSimpleProduct" stepKey="createProductOne">
+        <requiredEntity createDataKey="createCategory"/>
+      </createData>
+      <createData entity="ApiSimpleProduct" stepKey="createProductTwo">
+        <requiredEntity createDataKey="createCategory"/>
+      </createData>
+      <createData entity="ApiBundleProduct" stepKey="createDynamicBundleProduct"/>
+      <createData entity="DropDownBundleOption" stepKey="createFirstBundleOption">
+        <requiredEntity createDataKey="createDynamicBundleProduct"/>
+      </createData>
+      <createData entity="ApiBundleLink" stepKey="secondLinkOptionToDynamicProduct">
+        <requiredEntity createDataKey="createDynamicBundleProduct"/>
+        <requiredEntity createDataKey="createFirstBundleOption"/>
+        <requiredEntity createDataKey="createProductTwo"/>
+      </createData>
+      <createData entity="ApiBundleLink" stepKey="firstLinkOptionToDynamicProduct">
+        <requiredEntity createDataKey="createDynamicBundleProduct"/>
+        <requiredEntity createDataKey="createFirstBundleOption"/>
+        <requiredEntity createDataKey="createProductOne"/>
+      </createData>
+      <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+    </before>
+    <after>
+      <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+      <deleteData createDataKey="createProductOne" stepKey="deleteProductOne"/>
+      <deleteData createDataKey="createProductTwo" stepKey="deleteProductTwo"/>
+      <deleteData createDataKey="createDynamicBundleProduct" stepKey="deleteBundleProduct"/>
+      <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+    </after>
+    <!-- open created grouped product and create a schedule update -->
+    <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openBundleProduct">
+      <argument name="productId" value="$createDynamicBundleProduct.id$"/>
+    </actionGroup>
+    <generateDate date="+2 minutes" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+    <generateDate date="+4 minutes" format="m/j/Y g:i A" stepKey="generateEndDate"/>
+    <actionGroup ref="CreateScheduleUpdateForProductActionGroup" stepKey="clickOnCreateNewScheduledUpdateButton">
+      <argument name="staging" value="S5UpdateNameStaging"/>
+      <argument name="timeStart" value="{$generateStartDate}"/>
+      <argument name="timeEnd" value="{$generateEndDate}"/>
+    </actionGroup>
+    <waitForElementClickable selector="{{AdminStagingSlideOutSection.removeBundleOption('$$createProductTwo.name$$')}}" stepKey="waitForRemoveOptionToBeClickable"/>
+    <click selector="{{AdminStagingSlideOutSection.removeBundleOption('$$createProductTwo.name$$')}}" stepKey="clickRemoveOption"/>
+    <!-- Save First Staging Update -->
+    <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveFirstScheduleUpdateForProduct">
+      <argument name="staging" value="S5UpdateNameStaging"/>
+    </actionGroup>
+    <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductPage">
+      <argument name="product" value="$createDynamicBundleProduct$"/>
+    </actionGroup>
+    <!-- Click on customize And Add To Cart Button -->
+    <actionGroup ref="StorefrontSelectCustomizeAndAddToTheCartButtonActionGroup" stepKey="clickOnCustomizeAndAddToCartButton"/>
+    <waitForElementClickable selector="{{StorefrontBundleProductActionSection.dropdownSelectOption}}" stepKey="waitForDropDownOptionToBeClickable"/>
+    <click selector="{{StorefrontBundleProductActionSection.dropdownSelectOption}}" stepKey="clickOnSelectOption"/>
+    <waitForElementVisible selector="{{StorefrontBundleProductActionSection.dropdownProductSelection('$$createProductOne.name$$ +$$$createProductOne.price$$')}}" stepKey="seeOption1ProductDetails"/>
+    <waitForElementVisible selector="{{StorefrontBundleProductActionSection.dropdownProductSelection('$$createProductTwo.name$$ +$$$createProductTwo.price$$')}}" stepKey="seeOption2ProductDetails"/>
+    <!-- Wait for schedule to apply. -->
+    <wait time="120" stepKey="waitForUpdateStart"/>
+    <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwiceToApplyStagingUpdate"/>
+    <reloadPage stepKey="reloadPage"/>
+    <!-- Click on customize And Add To Cart Button -->
+    <actionGroup ref="StorefrontSelectCustomizeAndAddToTheCartButtonActionGroup" stepKey="clickOnAddToCartButton"/>
+    <!-- Select Product, Quantity and add to the cart -->
+    <waitForElementVisible selector="{{StorefrontBundleProductActionSection.bundleOption('$$createProductOne.name$$')}}" stepKey="seeOption1ProductDetailsAfterUpdate"/>
+    <!-- Wait for schedule to apply. -->
+    <wait time="120" stepKey="waitForUpdateToEnd"/>
+    <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwiceToEndStagingUpdate"/>
+    <reloadPage stepKey="againReloadPage"/>
+    <!-- Click on customize And Add To Cart Button -->
+    <actionGroup ref="StorefrontSelectCustomizeAndAddToTheCartButtonActionGroup" stepKey="clickOnCustomizeAndAddToCart"/>
+    <!-- Select Product, Quantity and add to the cart -->
+    <waitForElementClickable selector="{{StorefrontBundleProductActionSection.dropdownSelectOption}}" stepKey="waitForDropDownSelectClickable"/>
+    <click selector="{{StorefrontBundleProductActionSection.dropdownSelectOption}}" stepKey="clickOnOption"/>
+    <waitForElementVisible selector="{{StorefrontBundleProductActionSection.dropdownProductSelection('$$createProductOne.name$$ +$$$createProductOne.price$$')}}" stepKey="seeOption1ProductAfterScheduleUpdate"/>
+    <waitForElementVisible selector="{{StorefrontBundleProductActionSection.dropdownProductSelection('$$createProductTwo.name$$ +$$$createProductTwo.price$$')}}" stepKey="seeOption2ProductAfterScheduleUpdate"/>
+    <!--Open Product On Admin Side-->
+    <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="againOpenBundleProduct">
+      <argument name="productId" value="$createDynamicBundleProduct.id$"/>
+    </actionGroup>
+    <!-- Verify that a schedule update is not created -->
+    <dontSeeElement selector="{{AdminStagingSlideOutSection.preview}}" stepKey="checkThatScheduleUpdateIsNotAvailable"/>
+  </test>
+</tests>

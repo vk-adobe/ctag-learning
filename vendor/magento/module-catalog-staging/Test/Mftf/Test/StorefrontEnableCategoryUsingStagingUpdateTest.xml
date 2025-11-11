@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+  <!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="StorefrontEnableCategoryUsingStagingUpdateTest">
+    <annotations>
+      <features value="Staging"/>
+      <stories value="Category Staging Updates"/>
+      <title value="Enable Category using Staging Update"/>
+      <description value="The purpose of this end-to-end scenario to test the functionality of enable category updates in storefront."/>
+      <severity value="MAJOR"/>
+      <testCaseId value="AC-4137"/>
+      <group value="staging"/>
+    </annotations>
+    <before>
+      <!--Admin login-->
+      <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+      <!--Create Parent In-active Category -->
+      <createData entity="CatNotActive" stepKey="createCategory"/>
+      <createData entity="SimpleProduct" stepKey="createProduct">
+        <requiredEntity createDataKey="createCategory"/>
+      </createData>
+    </before>
+      <!-- Verify Category In Store Front -->
+      <actionGroup ref="StorefrontNavigateCategoryPageActionGroup" stepKey="openCategoryPageOnStorefrontToCheckCategoryUpdate">
+        <argument name="category" value="$createCategory$"/>
+      </actionGroup>
+      <actionGroup ref="StorefrontAssertCategoryNameIsNotShownInMenuActionGroup" stepKey="dontSeeCategoryOnStoreNavigationBar">
+        <argument name="categoryName" value="$$createCategory.name$$"/>
+      </actionGroup>
+      <!-- Open Category Page -->
+      <actionGroup ref="AdminOpenCategoryPageActionGroup" stepKey="openAdminCategoryPage"/>
+      <actionGroup ref="AdminCategoriesOpenCategoryActionGroup" stepKey="selectCategory">
+        <argument name="category" value="$$createCategory$$"/>
+      </actionGroup>
+      <!-- Create the staging update -->
+      <actionGroup ref="AdminFillTemporaryUpdateActionGroup" stepKey="fillStagingUpdate">
+        <argument name="stage" value="TemporaryUpdate"/>
+      </actionGroup>
+      <executeJS function="return Math.floor(new Date() / 1000);" stepKey="getStartingTime"/>
+      <!-- Enable the category in staging section -->
+      <waitForElementClickable stepKey="waitForClickOnCategoryStatus" selector="{{ScheduleUpdateSection.isActive}}"/>
+      <click selector="{{ScheduleUpdateSection.isActive}}" stepKey="selectActive"/>
+      <scrollToTopOfPage stepKey="scrollToTop"/>
+      <!-- Save the update details -->
+      <click selector="{{AdminStagingSlideOutSection.save}}" stepKey="clickSave"/>
+      <waitForPageLoad stepKey="waitForMessage"/>
+      <!-- Assert update details -->
+      <waitForText selector="{{AdminScheduledChangesSection.scheduleItemName}}" userInput="{{TemporaryUpdate.updateName}}" stepKey="assertScheduleUpdateName"/>
+      <waitForText selector="{{AdminScheduledChangesSection.scheduleItemDescription}}" userInput="{{TemporaryUpdate.updateDescription}}" stepKey="assertScheduleUpdateDescription"/>
+      <!-- Check to see if we have waited the required time yet. If not, wait the rest of the time -->
+      <wait time="120" stepKey="waitForRequiredTime"/>
+      <!-- Activating staging update and run cron twice -->
+      <magentoCron stepKey="runCron"/>
+      <magentoCron stepKey="runCronAgain"/>
+      <comment userInput="BIC workaround" stepKey="flushCache"/>
+      <click selector="{{AdminUpdateBlockSection.preview}}" stepKey="clickPreview"/>
+      <waitForPageLoad time="30" stepKey="waitForNewTabPageLoad"/>
+      <switchToNextTab stepKey="switchToNextTab"/>
+      <!--Set frame id because switchToIFrame requires ID as parameter-->
+      <executeJS function="document.querySelector('[data-role=\'preview-iframe\']').id = 'preview-iframe'" stepKey="setStagedPreviewFrameId"/>
+      <switchToIFrame userInput="preview-iframe" stepKey="switchToStagedPreviewFrame"/>
+      <waitForPageLoad time="30" stepKey="waitForIFrameContentLoad"/>
+      <!--Check that preview version is opened in the new tab-->
+      <actionGroup ref="StorefrontAssertCategoryNameIsShownInMenuActionGroup" stepKey="seeCategoryInFrontPage">
+        <argument name="categoryName" value="{{CatNotActive.name}}"/>
+      </actionGroup>
+      <actionGroup ref="StorefrontAssertProductNameOnProductMainPageActionGroup" stepKey="seeProductName">
+        <argument name="productName" value="{{SimpleProduct.name}}"/>
+      </actionGroup>
+      <comment userInput="BIC workaround" stepKey="waitForFewMinutes"/>
+      <!-- Wait 2 minutes for deactivating staging update and run cron twice-->
+      <wait time="120" stepKey="waitForDeactivation"/>
+      <magentoCron stepKey="runCronSecondTime"/>
+      <magentoCron stepKey="runCronTwice"/>
+      <!-- Open Category Page to verify staging update disappear -->
+      <actionGroup ref="AdminOpenCategoryPageActionGroup" stepKey="openAdminCategory"/>
+      <actionGroup ref="AdminCategoriesOpenCategoryActionGroup" stepKey="openCategory">
+        <argument name="category" value="$$createCategory$$"/>
+      </actionGroup>
+      <waitForElementNotVisible selector="{{AdminScheduledChangesSection.scheduleItemName}}" stepKey="assertScheduleUpdateNameNotVisible"/>
+    <after>
+      <!--Delete created data-->
+      <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+      <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+    </after>
+  </test>
+</tests>

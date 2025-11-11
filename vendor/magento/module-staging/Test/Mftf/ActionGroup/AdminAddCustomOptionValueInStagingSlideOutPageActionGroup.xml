@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminAddCustomOptionValueInStagingSlideOutPageActionGroup">
+        <annotations>
+            <description>Add custom option value in staging slideOut Page.</description>
+        </annotations>
+        <arguments>
+            <argument name="optionName" type="string" defaultValue="Option 1"/>
+        </arguments>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.addOptionValue(optionName)}}" stepKey="waitForAddValueInOption1"/>
+        <click selector="{{AdminStagingSlideOutSection.addOptionValue(optionName)}}" stepKey="addValueInOption1"/>
+    </actionGroup>
+</actionGroups>
+

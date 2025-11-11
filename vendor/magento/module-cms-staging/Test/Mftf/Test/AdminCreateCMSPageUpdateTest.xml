@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateCMSPageUpdateTest">
+        <annotations>
+            <features value="Cms"/>
+            <stories value="Create CMS page update"/>
+            <title value="Create CMS page update"/>
+            <description value="Create new permanent CMS page update and check if it is applied."/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4152"/>
+        </annotations>
+        <before>
+            <createData entity="_defaultCmsPage" stepKey="createPreReqPage"/>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <actionGroup ref="EnabledWYSIWYGActionGroup" stepKey="enableWYSIWYG"/>
+        </before>
+        <after>
+            <actionGroup ref="DisabledWYSIWYGActionGroup" stepKey="disableWYSIWYG"/>
+            <deleteData createDataKey="createPreReqPage" stepKey="deletePreReqPage"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        </after>
+
+        <!-- Open created cms page -->
+        <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openEditPage">
+            <argument name="page_id" value="$createPreReqPage.id$"/>
+        </actionGroup>
+
+        <!-- Create the staging update -->
+        <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="PermanentUpdatePlus5min"/>
+        </actionGroup>
+
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+
+        <!-- Click on "Preview" button for PermanentUpdatePlus5min -->
+        <waitForElementClickable selector="{{AdminScheduledChangesSection.scheduleActions(PermanentUpdatePlus5min.updateName, 'Preview')}}" stepKey="waitForClickPreview" />
+        <click selector="{{AdminScheduledChangesSection.scheduleActions(PermanentUpdatePlus5min.updateName, 'Preview')}}" stepKey="clickPreview"/>
+        <switchToNextTab stepKey="switchToNextTab"/>
+        <closeTab stepKey="closeTab"/>
+
+        <!-- Go to Content > Dashboard -->
+        <actionGroup ref="NavigateToPreviewStagingUpdateFromStagingDashboard" stepKey="navigateToViewStagingUpdateFromStagingDashboard">
+            <argument name="update" value="PermanentUpdatePlus5min"/>
+        </actionGroup>
+
+        <!-- Wait for schedule to apply. -->
+        <wait time="120" stepKey="waitForUpdateStart"/>
+
+        <!-- Go to store front page -->
+        <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="openHomepage"/>
+
+        <amOnPage url="$createPreReqPage.identifier$" stepKey="amOnPageTestPage"/>
+        <waitForPageLoad stepKey="waitForCMSPageLoad"/>
+        <waitForText userInput="{{_defaultCmsPage.content_heading}}" stepKey="seeContentHeading"/>
+    </test>
+</tests>

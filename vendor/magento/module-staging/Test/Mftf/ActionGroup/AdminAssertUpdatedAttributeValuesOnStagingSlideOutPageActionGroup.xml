@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminAssertUpdatedAttributeValuesOnStagingSlideOutPageActionGroup">
+        <annotations>
+            <description>Admin assert attribute values on staging slide out page.</description>
+        </annotations>
+        <arguments>
+            <argument name="productName" type="string" defaultValue="simple-product-UPDATED"/>
+            <argument name="productPrice" type="string" defaultValue="5.50"/>
+            <argument name="taxValue" type="string" defaultValue="Taxable Goods"/>
+            <argument name="weightValue" type="string" defaultValue="10"/>
+            <argument name="visibilityValue" type="string" defaultValue="Catalog, Search"/>
+            <argument name="country" type="string" defaultValue="Zimbabwe"/>
+        </arguments>
+        <waitForElement selector="{{AdminStagingSlideOutSection.name(productName)}}" stepKey="assertFirstName"/>
+        <waitForElement selector="{{AdminStagingSlideOutSection.priceInStagingPage(productPrice)}}" stepKey="assertNewProductPrice"/>
+        <waitForElement selector="{{AdminStagingSlideOutSection.tax(taxValue)}}" stepKey="assertTax"/>
+        <waitForElement selector="{{AdminStagingSlideOutSection.weight(weightValue)}}" stepKey="assertWeight"/>
+        <waitForElement selector="{{AdminStagingSlideOutSection.visibility(visibilityValue)}}" stepKey="assertVisibility"/>
+        <waitForElement selector="{{AdminStagingSlideOutSection.countryOfManufacture(country)}}" stepKey="assertCountry"/>
+    </actionGroup>
+</actionGroups>

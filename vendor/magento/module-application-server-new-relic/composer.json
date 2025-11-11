@@ -1,0 +1,29 @@
+{
+    "name": "magento/module-application-server-new-relic",
+    "description": "A module that enables new relic monitoring for Application Server",
+    "type": "magento2-module",
+    "license": [
+        "proprietary"
+    ],
+    "config": {
+        "sort-packages": true
+    },
+    "version": "100.4.1",
+    "require": {
+        "php": "~8.2.0||~8.3.0||~8.4.0",
+        "magento/framework": "103.0.*",
+        "magento/module-application-server": "100.4.*"
+    },
+    "suggest": {
+        "ext-newrelic": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Magento\\ApplicationServerNewRelic\\": ""
+        }
+    }
+}
+

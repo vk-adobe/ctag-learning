@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminLogsSystemReportTest">
+        <annotations>
+            <features value="SystemReports"/>
+            <stories value="Generate Logs Reports Via Backend"/>
+            <title value="Admin create logs system report"/>
+            <description value="Admin create logs system report and verify text is present inside the system report"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4515"/>
+            <group value="report"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="LoginAsAdmin"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage"/>
+            <actionGroup ref="AdminDeleteAllSystemReportsActionGroup" stepKey="adminDeleteCreatedSystemReport"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage"/>
+        <actionGroup ref="AdminCreateSystemReportActionGroup" stepKey="adminCreateLogsReportInSystemReport">
+            <argument name="groupField" value="Logs"/>
+        </actionGroup>
+        <actionGroup ref="AdminSelectCreatedReportActionGroup" stepKey="adminSelectCreatedReportInTheSystemReportGrid">
+            <argument name="reportGroup" value="Logs"/>
+        </actionGroup>
+        <!--Verify reports inside created report-->
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Log Files" stepKey="systemReportContainsLogFiles"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Top System Messages" stepKey="systemReportContainsTopSystemMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Today's Top System Messages" stepKey="systemReportContainsTodayTopSystemMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Top Debug Messages" stepKey="systemReportContainsTopDebugMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Today's Top Debug Messages" stepKey="systemReportContainsTodayTopDebugMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Top Exception Messages" stepKey="systemReportContainsTopExceptionMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyText}}" userInput="Today's Top Exception Messages" stepKey="systemReportContainsTodayTopExceptionMessages"/>
+    </test>
+</tests>

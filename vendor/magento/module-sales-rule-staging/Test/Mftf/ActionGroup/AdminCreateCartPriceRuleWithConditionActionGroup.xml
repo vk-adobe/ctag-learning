@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+  <actionGroup name="AdminCreateCartPriceRuleWithConditionActionGroup" extends="AdminCreateCartPriceRuleActionGroup">
+    <annotations>
+      <description>EXTENDS: AdminCreateCartPriceRuleActionGroup. Set Conditions for Sales  Rules</description>
+    </annotations>
+    <arguments>
+      <argument name="ruleName"/>
+      <argument name="conditionSelectDropdown" type="string" defaultValue="Total Items Quantity"/>
+      <argument name="ruleFieldByIndex" type="string" defaultValue="2"/>
+    </arguments>
+    <remove keyForRemoval="clickSaveButton"/>
+    <remove keyForRemoval="waitForSuccessMessage"/>
+    <remove keyForRemoval="seeSuccessMessage"/>
+    <conditionalClick selector="{{AdminCartPriceRulesFormSection.conditionsHeader}}" dependentSelector="{{AdminCartPriceRulesFormSection.conditionsHeader}}" visible="true" stepKey="clickToExpandConditions"/>
+    <waitForElementClickable selector="{{AdminCartPriceRulesFormSection.addNewCondition('1')}}" stepKey="waitToAddNewCondition"/>
+    <click selector="{{AdminCartPriceRulesFormSection.addNewCondition('1')}}" stepKey="addNewCondition"/>
+    <selectOption selector="{{AdminCartPriceRulesFormSection.conditionSelectDropdown('1')}}" userInput="{{conditionSelectDropdown}}" stepKey="specifyCondition"/>
+    <waitForElementClickable selector="{{AdminCartPriceRulesFormSection.targetEllipsis}}" stepKey="waitForEllipsis"/>
+    <click selector="{{AdminCartPriceRulesFormSection.targetEllipsis}}" stepKey="clickOnEllipsis"/>
+    <fillField selector="{{AdminCartPriceRulesFormSection.ruleFieldByIndex('1--1')}}" userInput="{{ruleFieldByIndex}}" stepKey="fillTotalItemQuantity"/>
+    <waitForElementClickable selector="{{AdminCartPriceRulesFormSection.save}}" stepKey="waitToClickSaveButtonWithCondition"/>
+    <click selector="{{AdminCartPriceRulesFormSection.save}}" stepKey="clickSaveButtonWithCondition"/>
+    <waitForText selector="{{AdminCartPriceRulesSection.messages}}" userInput="You saved the rule." stepKey="seeSuccessMessageForCondition"/>
+  </actionGroup>
+</actionGroups>

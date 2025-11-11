@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="StorefrontAddGiftWrappingImageAtOrderLevelActionGroup">
+        <annotations>
+            <description>Add gift Wrapping at order Level</description>
+        </annotations>
+        <comment userInput="Add gift message and gift wrapping for the item" stepKey="commentAddFMessageAndWrapping"/>
+        <waitForPageLoad stepKey="waitForCheckoutCartPageLoad"/>
+        <click selector="{{CheckoutCartGiftWrappingSection.clickCartGiftOptions}}" stepKey="clickGiftOptionOnOrderLevel"/>
+        <waitForElementClickable selector="{{CheckoutCartGiftWrappingSection.cartVisibleSmallImage}}" stepKey="waitVisibleImage"/>
+        <click selector="{{CheckoutCartGiftWrappingSection.cartVisibleSmallImage}}" stepKey="clickSmallImage"/>
+        <waitForElementClickable selector="{{CheckoutCartGiftWrappingSection.clickImage}}" stepKey="waitToClickOnImage"/>
+        <click selector="{{CheckoutCartGiftWrappingSection.clickImage}}" stepKey="clickImage"/>
+        <waitForElementClickable selector="{{CheckoutCartGiftWrappingSection.clickButtonGiftUpdate}}" stepKey="waitToClickOnUpdateButton"/>
+        <click selector="{{CheckoutCartGiftWrappingSection.clickButtonGiftUpdate}}" stepKey="clickButtonGiftUpdate"/>
+        <waitForPageLoad stepKey="waitForCheckoutCartPageReload"/>
+    </actionGroup>
+</actionGroups>

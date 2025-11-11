@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/*******************************************************************************
+ *
+ * ADOBE CONFIDENTIAL
+ * ___________________
+ *
+ * Copyright 2025 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ ******************************************************************************/
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateAndPreviewCMSBlockUpdateTest">
+        <annotations>
+            <features value="Cms"/>
+            <stories value="Create CMS block update"/>
+            <title value="Create CMS block update"/>
+            <description value="Create new CMS block staging update and it's preview."/>
+            <severity value="MINOR"/>
+            <testCaseId value="AC-14000"/>
+            <useCaseId value="ACP2E-3671"/>
+        </annotations>
+        <before>
+            <!-- Login as admin -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!-- Create website -->
+            <createData entity="abcCustomWebsite" stepKey="createNewWebsite"/>
+            <!-- Create store group -->
+            <actionGroup ref="AdminStoreGroupCreateActionGroup" stepKey="createNewStore">
+                <argument name="Website" value="abcCustomWebsite"/>
+                <argument name="storeGroup" value="abcCustomStoreGroup"/>
+            </actionGroup>
+            <!-- Create store view -->
+            <actionGroup ref="AdminCreateStoreViewActionGroup" stepKey="createCustomStoreView">
+                <argument name="StoreGroup" value="abcCustomStoreGroup"/>
+                <argument name="customStore" value="abcCustomStoreView"/>
+            </actionGroup>
+            <!-- Create CMS block -->
+            <createData entity="ActiveTestBlock" stepKey="createCmsBlock">
+                <field key="store_id">1</field>
+            </createData>
+            <!-- Logout from admin -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        </before>
+        <after>
+            <!-- Delete website -->
+            <actionGroup ref="DeleteCustomWebsiteActionGroup" stepKey="deleteNewWebsite">
+                <argument name="websiteName" value="$createNewWebsite.website[name]$"/>
+            </actionGroup>
+            <!-- Delete cms block -->
+            <deleteData createDataKey="createCmsBlock" stepKey="deleteCmsBlock"/>
+            <!-- Logout from admin -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        </after>
+
+        <!-- Login as admin -->
+        <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        <!-- Open created cms block -->
+        <actionGroup ref="AdminOpenCmsBlockActionGroup" stepKey="openEditBlock">
+            <argument name="block_id" value="$createCmsBlock.id$"/>
+        </actionGroup>
+
+        <!-- Create the staging update -->
+        <actionGroup ref="AdminFillTemporaryUpdateForCmsBlockActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="TemporaryUpdate"/>
+        </actionGroup>
+
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+
+        <!-- Click on "Preview" button for TemporaryUpdate -->
+        <waitForElementClickable selector="{{AdminScheduledChangesSection.scheduleActions(TemporaryUpdate.updateName, 'Preview')}}" stepKey="waitForClickPreview" />
+        <click selector="{{AdminScheduledChangesSection.scheduleActions(TemporaryUpdate.updateName, 'Preview')}}" stepKey="clickPreview"/>
+        <!-- Switch to new preview tab -->
+        <switchToNextTab stepKey="switchToNextTab"/>
+        <!-- Grab the current address URL -->
+        <grabFromCurrentUrl  stepKey="grabCurrentAddressUrl"/>
+        <!-- Assert that the preview URL contains the store view -->
+        <assertStringContainsString stepKey="assertPreviewUrlContainsStoreView">
+            <actualResult type="const">$grabCurrentAddressUrl</actualResult>
+            <expectedResult type="const">"default"</expectedResult>
+        </assertStringContainsString>
+        <!-- Close the preview tab -->
+        <closeTab stepKey="closeTab"/>
+    </test>
+</tests>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateUserWithRestrictedScopeCanEditProductAssignedToThisScopeTest">
+        <annotations>
+            <features value="AdminGws"/>
+            <stories value="Create users"/>
+            <title value="Create a user with restricted scope can edit product assigned to this scope"/>
+            <description value="Adin create a user with restricted scope with new store and verify whether new user can edit product"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-5427"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct" stepKey="createSimpleProduct"/>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="login"/>
+            <!--Create storeGroup 1 and store view-->
+            <createData stepKey="createStore" entity="customStoreGroup"/>
+            <actionGroup ref="AdminCreateStoreViewActionGroup" stepKey="createCustomStoreView">
+                <argument name="StoreGroup" value="customStoreGroup"/>
+                <argument name="customStore" value="customStoreGroup"/>
+            </actionGroup>
+        </before>
+        <after>
+            <!--Logout from new admin user-->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutOfCurrentUser"/>
+            <!--Login as a admin-->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin" />
+            <!--Delete create product-->
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteCreateSimpleProduct" />
+            <actionGroup ref="DeleteCustomStoreActionGroup" stepKey="deleteCustomStoreGroup">
+                <argument name="storeGroupName" value="customStoreGroup.name" />
+            </actionGroup>
+            <actionGroup ref="ClearFiltersAdminDataGridActionGroup" stepKey="clearFilterAfterDeletingStore"/>
+            <actionGroup ref="AdminDeleteUserActionGroup" stepKey="deleteRestrictedAdmin">
+                <argument name="user" value="newAdmin"/>
+            </actionGroup>
+            <actionGroup ref="ClearFiltersAdminDataGridActionGroup" stepKey="clearFilterAfterDeletingNewAdminUser"/>
+            <actionGroup ref="AdminDeleteCreatedRoleActionGroup" stepKey="deleteRestrictedRole">
+                <argument name="role" value="adminRole"/>
+            </actionGroup>
+            <actionGroup ref="ClearFiltersAdminDataGridActionGroup" stepKey="clearFilterAfterDeletingNewAdminRole"/>
+            <actionGroup ref="CliIndexerReindexActionGroup" stepKey="reindex">
+                <argument name="indices" value=""/>
+            </actionGroup>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutOfAdmin"/>
+        </after>
+        <!--Admin Create New User Role-->
+        <actionGroup ref="AdminCreateUserRoleActionGroup" stepKey="createNewAdminUserRole">
+            <argument name="role" value="adminRole"/>
+            <argument name="User" value="newAdmin"/>
+            <argument name="StoreGroup" value="_defaultWebsite"/>
+        </actionGroup>
+        <!--Create user-->
+        <actionGroup ref="AdminCreateUserActionGroup" stepKey="createAdminUser">
+            <argument name="role" value="adminRole"/>
+        </actionGroup>
+        <!--Logout from admin-->
+        <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAdminBefore"/>
+        <!-- Login with newly created admin user-->
+        <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsRestrictedAdmin">
+            <argument name="username" value="{{newAdmin.username}}"/>
+            <argument name="password" value="{{newAdmin.password}}"/>
+        </actionGroup>
+        <!-- open create product to edit-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openProductEdit">
+            <argument name="productId" value="$createSimpleProduct.id$"/>
+        </actionGroup>
+        <waitForElementVisible selector="{{AdminProductFormSection.productPrice}}" stepKey="waitForProductPriceField"/>
+        <fillField selector="{{AdminProductFormSection.productPrice}}" userInput="150" stepKey="fillSimpleProductPrice"/>
+        <actionGroup ref="AdminFillProductQtyOnProductFormActionGroup" stepKey="fillProductQty">
+            <argument name="productQty" value="100"/>
+        </actionGroup>
+        <!--Save product-->
+        <actionGroup ref="SaveProductFormActionGroup" stepKey="saveProduct"/>
+    </test>
+</tests>

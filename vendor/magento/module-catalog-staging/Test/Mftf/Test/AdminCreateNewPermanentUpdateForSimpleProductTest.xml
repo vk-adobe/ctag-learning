@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateNewPermanentUpdateForSimpleProductTest" extends="AdminCreatePermanentUpdateProductAndCheckActivationTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Create new permanent Update for Simple Product"/>
+            <title value="Create new permanent Update for Simple Product"/>
+            <description value="Create new permanent Update for Simple Product"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4163"/>
+            <group value="staging"/>
+        </annotations>
+
+        <amOnPage url="{{AdminProductEditPage.url($$createProduct.id$$)}}" stepKey="goToAdminProductEditPage"/>
+        <waitForElementClickable selector="{{AdminScheduledChangesSection.scheduleViewEdit(UpdateDatePlusTwoMinutes.updateName)}}" stepKey="waitForViewEditClickable" />
+        <click selector="{{AdminScheduledChangesSection.scheduleViewEdit(UpdateDatePlusTwoMinutes.updateName)}}" stepKey="clickViewEdit"/>
+
+        <fillField selector="{{AdminStagingSlideOutSection.name}}" userInput="$$createProduct.name$$" stepKey="fillNewProductName"/>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.save}}" stepKey="waitForSaveButtonClickable" />
+        <click selector="{{AdminStagingSlideOutSection.save}}" stepKey="clickSaveScheduleProductName"/>
+
+        <actionGroup ref="CliIndexerReindexActionGroup" stepKey="runCronReindex">
+            <argument name="indices" value="catalog_category_product catalog_product_category catalogsearch_fulltext"/>
+        </actionGroup>
+
+        <!-- Wait for schedule to apply. -->
+        <wait time="120" stepKey="waitForUpdateStart"/>
+
+        <actionGroup ref="StorefrontNavigateCategoryPageActionGroup" stepKey="openCategoryPage">
+            <argument name="category" value="$$createCategory$$"/>
+        </actionGroup>
+        <waitForElementVisible selector="{{StorefrontCategoryMainSection.specifiedProductItemInfo($$createProduct.name$)}}" stepKey="seeProductInCategoryPage"/>
+
+        <!--Open the product -->
+        <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductFromCategory">
+            <argument name="category" value="$createCategory$"/>
+            <argument name="product" value="$createProduct$"/>
+        </actionGroup>
+
+        <!--Assert product name-->
+        <actionGroup ref="AssertStorefrontProductInfoMainProductNameActionGroup" stepKey="seeProductName">
+            <argument name="value" value="{{SimpleProduct.name}}"/>
+        </actionGroup>
+
+        <!-- Open product for edit -->
+        <amOnPage url="{{AdminProductEditPage.url($$createProduct.id$$)}}" stepKey="goToAdminProductEditPage2"/>
+        <dontSee selector="{{AdminStagingSlideOutSection.scheduledChanges}}" stepKey="dontSeeBlockScheduledChanges"/>
+    </test>
+</tests>

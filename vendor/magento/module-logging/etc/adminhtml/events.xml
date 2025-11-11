@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!--
+/************************************************************************
+ *
+ * ADOBE CONFIDENTIAL
+ * ___________________
+ *
+ * Copyright 2025 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ * ************************************************************************
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="controller_action_predispatch_adminhtml_system_config_save">
+        <observer name="magento_logging" instance="Magento\Logging\Observer\AdminSystemConfigSavePredispatchObserver"/>
+    </event>
+    <event name="controller_action_postdispatch">
+        <observer name="magento_logging" instance="Magento\Logging\Observer\ControllerPostdispatchObserver" />
+    </event>
+    <event name="model_save_after">
+        <observer name="magento_logging" instance="Magento\Logging\Observer\ModelSaveAfterObserver" />
+    </event>
+    <event name="model_delete_after">
+        <observer name="magento_logging" instance="Magento\Logging\Observer\ModelDeleteAfterObserver" />
+    </event>
+    <event name="model_load_after">
+        <observer name="magento_logging" instance="Magento\Logging\Observer\ModelLoadAfterObserver" />
+    </event>
+    <event name="backend_auth_user_login_success">
+        <observer name="magento_logging" instance="Magento\Logging\Observer\AdminSessionLoginSuccessObserver" />
+    </event>
+    <event name="backend_auth_user_login_failed">
+        <observer name="magento_logging" instance="Magento\Logging\Observer\AdminSessionLoginFailedObserver" />
+    </event>
+    <event name="log_admin_export">
+        <observer name="magento_logging" instance="Magento\Logging\Observer\AdminExportActionObserver" />
+    </event>
+</config>

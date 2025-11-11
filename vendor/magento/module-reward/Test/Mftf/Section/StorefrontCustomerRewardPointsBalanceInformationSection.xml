@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Page/etc/SectionObject.xsd">
+    <section name="StorefrontCustomerRewardPointsBalanceInformationSection">
+        <element name="rewardBalance" type="text" selector=".reward-balance"/>
+        <element name="points" type="text" selector="td[data-th='Points']"/>
+        <element name="balance" type="text" selector="td[data-th='Balance']"/>
+        <element name="reason" type="text" selector="td[data-th='Reason']"/>
+        <element name="amount" type="text" selector="td[data-th='Amount'] .price"/>
+        <element name="date" type="text" selector="td[data-th='Date'] .datetime"/>
+    </section>
+</sections>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminSetGiftWrappingDuringOnePageCheckoutWithEnabledScalableCheckoutTest">
+        <annotations>
+            <stories value="Gift wrapping"/>
+            <title value="Set GiftWrapping during OnePageCheckout with enabled ScalableCheckout"/>
+            <description value="Admin enables gift wrapping settings and place an order along with adding gift wrapping and assert in admin's order page."/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="AC-3938"/>
+        </annotations>
+
+        <before>
+            <!-- Create Simple Product 1 -->
+            <createData entity="SimpleProduct2" stepKey="createSimpleProduct"/>
+            <!-- Create Gift Wrapping -->
+            <createData entity="ApiGiftWrapping" stepKey="createGiftWrapping"/>
+            <!-- Enable Allow Gift Wrapping for Order Items Config -->
+            <createData entity="EnableGiftWrappingForOrderAndItems" stepKey="enableGiftWrappingOrderLevel"/>
+            <!--Flush cache and Reindex-->
+            <actionGroup ref="CliIndexerReindexActionGroup" stepKey="reindex">
+                <argument name="indices" value=""/>
+            </actionGroup>
+            <actionGroup ref="CliCacheFlushActionGroup" stepKey="flushCache">
+                <argument name="tags" value="config full_page"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <!-- Delete Simple Product 1 and Simple Product 2 -->
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteSimpleProduct"/>
+            <!-- Delete Gift Wrapping -->
+            <deleteData createDataKey="createGiftWrapping" stepKey="deleteGiftWrapping"/>
+            <!-- Default Gift Option Config -->
+            <createData entity="DefaultConfigGiftWrappingOptions" stepKey="defaultGiftOptions"/>
+            <!-- Open Order and clear filter -->
+            <actionGroup ref="AdminOrdersPageOpenActionGroup" stepKey="onOrderPageSecond"/>
+            <actionGroup ref="ClearFiltersAdminDataGridActionGroup" stepKey="clearFilter"/>
+            <!-- Logout Admin -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutOfAdmin"/>
+        </after>
+        <!-- Go to Simple Product Page and Add to Cart -->
+        <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="goToStoreFront"/>
+        <waitForPageLoad stepKey="waitForProductPage"/>
+        <actionGroup ref="AddSimpleProductToCartActionGroup" stepKey="addSimpleProductToCart">
+            <argument name="product" value="$createSimpleProduct$"/>
+        </actionGroup>
+        <!-- Open the shopping cart-->
+        <actionGroup ref="StorefrontCartPageOpenActionGroup" stepKey="goToCartPage"/>
+        <!-- Link/Expand "Gift Option" for Simple1 is presented -->
+        <waitForText selector="{{CheckoutCartGiftWrappingSection.cartItemGiftOption('$$createSimpleProduct.name$$','Gift options')}}" userInput="Gift options" time="30" stepKey="seeGiftOptionPresent"/>
+        <!-- Link/Expand "Gift Option" is presented for all order items -->
+        <waitForText selector="{{CheckoutCartGiftWrappingSection.cartGiftOptionAll('Gift options')}}" userInput="Gift options" stepKey="seeGiftOptionPresentForOrder"/>
+        <waitForElementClickable selector="{{CheckoutCartGiftWrappingSection.clickCartItemGiftOptions('$$createSimpleProduct.name$$')}}" stepKey="waitForGiftOptionsYoBeClicked"/>
+        <click selector="{{CheckoutCartGiftWrappingSection.clickCartItemGiftOptions('$$createSimpleProduct.name$$')}}" stepKey="clickGiftOption"/>
+        <scrollTo selector="{{CheckoutCartGiftWrappingSection.giftOptionTitleAtItemLevel}}" x="0" y="-100" stepKey="scrollToPickAPaperOfYourChoiceText"/>
+        <waitForText userInput="Pick a paper of your choice (optional)" selector="{{CheckoutCartGiftWrappingSection.giftOptionTitleAtItemLevel}}" stepKey="waitForPickAPaperOfYourChoice"/>
+        <!-- Add gift wrapping at item level-->
+        <actionGroup ref="StorefrontAddGiftWrappingImageActionGroup" stepKey="addGiftWrappingItemLevel">
+            <argument name="productName" value="$$createSimpleProduct.name$$"/>
+            <argument name="giftItemWrappingDesign" value="$$createGiftWrapping.design$$"/>
+        </actionGroup>
+        <!-- Add gift wrapping at order level-->
+        <actionGroup ref="StorefrontAddGiftWrappingImageAtOrderLevelActionGroup" stepKey="addGiftWrappingOrderLevel"/>
+        <!--Click on proceed to checkout as a guest and placed an order-->
+        <actionGroup ref="StorefrontClickProceedToCheckoutActionGroup" stepKey="goToCheckout"/>
+        <actionGroup ref="GuestGiftCheckoutFillingShippingSectionActionGroup" stepKey="guestCheckoutFillingShipping">
+            <argument name="shippingMethod" value="Flat Rate"/>
+        </actionGroup>
+        <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="guestSelectCheckMoneyOrderPayment"/>
+        <actionGroup ref="ClickPlaceOrderActionGroup" stepKey="placeOrder"/>
+        <waitForElementVisible selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="waitForOrderNumber"/>
+        <grabTextFrom selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="grabOrderNumber"/>
+        <!--Go to admin and open placed order-->
+        <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        <actionGroup ref="OpenOrderByIdActionGroup" stepKey="filterOrdersGridById">
+            <argument name="orderId" value="{$grabOrderNumber}"/>
+        </actionGroup>
+         <!-- See gift wrapping on item level -->
+        <waitForElementClickable selector="{{AdminOrderGiftOptionsConfigureSection.itemGiftOptionButton('$$createSimpleProduct.name$$')}}" stepKey="waitForGiftOptionLinkToBeClicked"/>
+        <click selector="{{AdminOrderGiftOptionsConfigureSection.itemGiftOptionButton('$$createSimpleProduct.name$$')}}" stepKey="clickOnGiftOption"/>
+        <waitForText selector="{{AdminOrderGiftOptionsConfigureSection.itemGiftWrappingDesignName}}" userInput="$$createGiftWrapping.design$$" stepKey="seeGiftWrappingName2"/>
+        <waitForText selector="{{AdminOrderGiftOptionsConfigureSection.itemGiftWrappingPrice}}" userInput="$36.50" stepKey="seeGiftWrappingPrice"/>
+        <waitForElementClickable selector="{{AdminOrderGiftOptionsConfigureSection.itemPopupClose}}" stepKey="waitForGiftOptionPopUpToBeClosed"/>
+        <click selector="{{AdminOrderGiftOptionsConfigureSection.itemPopupClose}}" stepKey="closePopup"/>
+    </test>
+</tests>

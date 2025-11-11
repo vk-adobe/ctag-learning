@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminVerifyModulesInfoActionGroup">
+        <annotations>
+            <description>Admin verify Modules information columns is present in the created system report</description>
+        </annotations>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('modules')}}" userInput="Custom Modules List" stepKey="systemReportContainsCustomModulesList"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('modules')}}" userInput="Disabled Modules List" stepKey="systemReportContainsDisabledModuleList"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('modules')}}" userInput="All Modules List" stepKey="systemReportContainsAllModulesList"/>
+    </actionGroup>
+</actionGroups>

@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+  /************************************************************************
+   *
+   * ADOBE CONFIDENTIAL
+   * ___________________
+   *
+   * Copyright 2024 Adobe
+   * All Rights Reserved.
+   *
+   * NOTICE: All information contained herein is, and remains
+   * the property of Adobe and its suppliers, if any. The intellectual
+   * and technical concepts contained herein are proprietary to Adobe
+   * and its suppliers and are protected by all applicable intellectual
+   * property laws, including trade secret and copyright laws.
+   * Dissemination of this information or reproduction of this material
+   * is strictly forbidden unless prior written permission is obtained
+   * from Adobe.
+   * ************************************************************************
+   */
+  -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Staging\Model\Event\Manager">
+        <arguments>
+            <argument name="bannedObservers" xsi:type="array">
+                <item name="catalog_category_prepare_save" xsi:type="array">
+                    <item name="category_save_rewrites_history_setter" xsi:type="string">category_save_rewrites_history_setter</item>
+                </item>
+                <item name="catalog_category_save_after" xsi:type="array">
+                    <item name="process_url_rewrite_saving" xsi:type="string">process_url_rewrite_saving</item>
+                </item>
+                <item name="catalog_category_save_before" xsi:type="array">
+                    <item name="category_url_path_autogeneration" xsi:type="string">category_url_path_autogeneration</item>
+                </item>
+                <item name="catalog_category_move_after" xsi:type="array">
+                    <item name="process_url_rewrite_moving" xsi:type="string">process_url_rewrite_moving</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+</config>

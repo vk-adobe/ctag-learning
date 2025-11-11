@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="MoveToAnotherUpdateWithDisabledSelectButtonActionGroup" extends="RemoveFromUpdateActionGroup">
+        <arguments>
+            <argument name="toStaging"/>
+        </arguments>
+        <waitForElementClickable selector="{{AdminRemoveFromUpdateSection.moveToAnotherUpdate}}" stepKey="waitForClickMoveToAnotherUpdate"/>
+        <click selector="{{AdminRemoveFromUpdateSection.moveToAnotherUpdate}}" stepKey="clickMoveToAnotherUpdate"/>
+        <fillField selector="{{AdminRemoveFromUpdateSection.searchStagingName}}" userInput="{{fromStaging.updateName}}" stepKey="fillSearchStagingName"/>
+        <waitForElementClickable selector="{{AdminRemoveFromUpdateSection.submitSearch}}" stepKey="waitForClickSubmitSearchForDisabled"/>
+        <click selector="{{AdminRemoveFromUpdateSection.submitSearch}}" stepKey="clickSubmitSearchForDisabled"/>
+        <waitForElementVisible selector="{{AdminRemoveFromUpdateSection.selectButtonAreDisabled(fromStaging.updateName)}}" stepKey="waitForGrabAttributeFrom"/>
+        <grabAttributeFrom selector="{{AdminRemoveFromUpdateSection.selectButtonAreDisabled(fromStaging.updateName)}}" userInput="_disabled" stepKey="grabAttributeFrom"/>
+        <fillField selector="{{AdminRemoveFromUpdateSection.searchStagingName}}" userInput="{{toStaging.updateName}}" stepKey="fillSearchAnotherStagingName"/>
+        <waitForElementClickable selector="{{AdminRemoveFromUpdateSection.submitSearch}}" stepKey="waitForClickSubmitSearch"/>
+        <click selector="{{AdminRemoveFromUpdateSection.submitSearch}}" stepKey="clickSubmitSearch"/>
+        <waitForElementVisible selector="{{AdminRemoveFromUpdateSection.updateName(toStaging.updateName)}}" stepKey="seeAnotherUpdateName"/>
+        <waitForElementVisible selector="{{AdminRemoveFromUpdateSection.selectButtonDisabled(toStaging.updateName)}}" stepKey="waitForClickSelectAssignToExistingUpdate"/>
+    </actionGroup>
+</actionGroups>

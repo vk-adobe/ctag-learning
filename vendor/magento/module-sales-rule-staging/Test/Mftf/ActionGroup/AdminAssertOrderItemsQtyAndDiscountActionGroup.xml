@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+  <actionGroup name="AdminAssertOrderItemsQtyAndDiscountActionGroup">
+    <annotations>
+      <description>Admin assert order items quantity and discount | added waitForElementVisible to merge modules SalesRuleStaging and AsyncOrder</description>
+    </annotations>
+    <waitForElementVisible selector="{{AdminOrderItemsOrderedSection.itemDiscountAmount('1')}}" after="seeOrderedQty" stepKey="waitToSeeDiscountAmount"/>
+  </actionGroup>
+</actionGroups>

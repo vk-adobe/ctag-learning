@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCartPriceRuleRemoveTheExistingUpdateMoveToAnotherScheduledChangeTest">
+        <annotations>
+            <features value="StagingAndPreview"/>
+            <stories value="Cart Price Rule remove the existing Update and Move to another scheduled change dose not work"/>
+            <title value="Cart Price Rule remove the existing Update and Move to another scheduled change dose not work"/>
+            <description value="Cart Price Rule remove the existing Update and Move to another scheduled change will not work as selection in disabled"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-11904"/>
+            <group value="CatalogStaging"/>
+            <group value="staging"/>
+        </annotations>
+
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillTemporaryUpdateActionGroup" stepKey="stagingUpdateOne" after="filterCartPriceRule">
+            <argument name="stage" value="TemporaryUpdate"/>
+        </actionGroup>
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveScheduleFist" after="stagingUpdateOne"/>
+
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillTemporaryUpdateActionGroup" stepKey="stagingUpdateTwo" after="saveScheduleFist">
+            <argument name="stage" value="UpdateWithDatePlusTwoDays"/>
+        </actionGroup>
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveScheduleSecond" after="stagingUpdateTwo"/>
+
+    </test>
+</tests>

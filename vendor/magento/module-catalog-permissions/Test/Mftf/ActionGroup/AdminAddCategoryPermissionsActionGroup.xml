@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminAddCategoryPermissionsActionGroup">
+        <annotations>
+            <description>Adds Category Permissions.</description>
+        </annotations>
+        <arguments>
+            <argument name="permissionNumber" type="string" defaultValue="1"/>
+            <argument name="customerGroup" type="string" defaultValue="NOT LOGGED IN"/>
+            <argument name="browsingCategoryPermission" type="string" defaultValue="default"/>
+            <argument name="displayProductPricesPermission" type="string" defaultValue="default"/>
+            <argument name="addToCartPermission" type="string" defaultValue="default"/>
+        </arguments>
+
+        <scrollTo selector="{{AdminCategoryPermissionsSection.sectionHeader}}" stepKey="scrollToCategoryPermissionsTab"/>
+        <conditionalClick selector="{{AdminCategoryPermissionsSection.sectionHeader}}" dependentSelector="{{AdminCategoryPermissionsSection.newPermissionButton}}" visible="false" stepKey="openCategoryPermissionsTab"/>
+        <waitForElementVisible selector="{{AdminCategoryPermissionsSection.newPermissionButton}}" stepKey="waitForNewPermissionButtonVisible"/>
+        <click selector="{{AdminCategoryPermissionsSection.newPermissionButton}}" stepKey="clickOnNewPermissionButton"/>
+        <waitForElementVisible selector="{{AdminCategoryPermissionsSection.customerGroupAdvancedSelect(permissionNumber)}}" stepKey="waitForSelectCustomerGroupVisible"/>
+        <click selector="{{AdminCategoryPermissionsSection.customerGroupAdvancedSelect(permissionNumber)}}" stepKey="clickAttributeSetDropdown"/>
+        <fillField selector="{{AdminCategoryPermissionsSection.customerGroupAdvancedSelectFilter(permissionNumber)}}" userInput="{{customerGroup}}" stepKey="searchForCustomerGroup"/>
+        <waitForElementVisible selector="{{AdminCategoryPermissionsSection.customerGroupAdvancedSelectOption(permissionNumber, customerGroup)}}" stepKey="waitForCustomerGroupSearchResult"/>
+        <click selector="{{AdminCategoryPermissionsSection.customerGroupAdvancedSelectOption(permissionNumber, customerGroup)}}" stepKey="selectCustomerGroup"/>
+        <checkOption selector="{{AdminCategoryPermissionsSection.grantCheckoutItems(permissionNumber, addToCartPermission)}}" stepKey="checkCheckoutItemsPermission"/>
+        <checkOption selector="{{AdminCategoryPermissionsSection.grantCatalogProductPrice(permissionNumber, displayProductPricesPermission)}}" stepKey="checkCatalogProductPricePermission"/>
+        <checkOption selector="{{AdminCategoryPermissionsSection.grantCatalogCategoryView(permissionNumber, browsingCategoryPermission)}}" stepKey="checkCatalogCategoryViewPermission"/>
+    </actionGroup>
+</actionGroups>

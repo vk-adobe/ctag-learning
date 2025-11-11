@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!--
+ /************************************************************************
+  *
+  * ADOBE CONFIDENTIAL
+  * ___________________
+  *
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  *
+  * NOTICE: All information contained herein is, and remains
+  * the property of Adobe and its suppliers, if any. The intellectual
+  * and technical concepts contained herein are proprietary to Adobe
+  * and its suppliers and are protected by all applicable intellectual
+  * property laws, including trade secret and copyright laws.
+  * Dissemination of this information or reproduction of this material
+  * is strictly forbidden unless prior written permission is obtained
+  * from Adobe.
+  * ************************************************************************
+  */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="authorization_roles_load_after">
+        <observer name="magento_admingws" instance="Magento\AdminGws\Observer\AddDataAfterRoleLoad" />
+    </event>
+    <event name="model_save_before">
+        <observer name="magento_admingws" instance="Magento\AdminGws\Observer\ValidateModelSaveBefore" />
+    </event>
+    <event name="core_collection_abstract_load_before">
+        <observer name="magento_admingws" instance="Magento\AdminGws\Observer\LimitCollection" />
+    </event>
+    <event name="model_delete_before">
+        <observer name="magento_admingws" instance="Magento\AdminGws\Observer\ValidateModelDeleteBefore" />
+    </event>
+    <event name="sales_sale_collection_query_before">
+        <observer name="magento_admingws" instance="Magento\AdminGws\Observer\AddSalesSaleCollectionStoreFilter" />
+    </event>
+</config>

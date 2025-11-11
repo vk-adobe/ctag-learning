@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateNewTemporaryUpdateForVirtualProductTest" >
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Create a new temporary Update for Virtual Product"/>
+            <title value="Create a new temporary Update for Virtual Product"/>
+            <description value="Create a new temporary Update for Virtual Product"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-5079"/>
+        </annotations>
+
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillTemporaryUpdateActionGroup" stepKey="fillStagingUpdate" after="waitForProductPageLoad">
+            <argument name="stage" value="TemporaryUpdate"/>
+        </actionGroup>
+
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.name}}" stepKey="waitForUpdateProductName" after="fillStagingUpdate"/>
+        <fillField selector="{{AdminStagingSlideOutSection.name}}" userInput="UpdatedVirtualProduct" stepKey="updateProductName" after="waitForUpdateProductName"/>
+
+        <!-- Open date picker and collect date and time in format that we need for assertions -->
+        <!-- Start date First Staging S5 -->
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.datepickerStartDate}}" stepKey="waitForClickDatePickerStartDay" after="updateProductName"/>
+        <click selector="{{AdminStagingSlideOutSection.datepickerStartDate}}" stepKey="clickDatePickerStartDay" after="waitForClickDatePickerStartDay"/>
+        <grabTextFrom selector="{{AdminStagingSlideOutSection.datapickerTime}}" stepKey="grabStartTimeS5" after="clickDatePickerStartDay"/>
+        <grabTextFrom selector="{{AdminStagingSlideOutSection.datapickerCurrentDay}}" stepKey="grabStartCurrentDayS5" after="grabStartTimeS5"/>
+        <grabTextFrom selector="{{AdminStagingSlideOutSection.datapickerMonth}}" stepKey="grabStartMonthS5" after="grabStartCurrentDayS5"/>
+        <grabValueFrom selector="{{AdminStagingSlideOutSection.datapickerYear}}" stepKey="grabStartYearS5" after="grabStartMonthS5"/>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.datepickerClose}}" stepKey="waitForClickClose" after="grabStartYearS5"/>
+        <click selector="{{AdminStagingSlideOutSection.datepickerClose}}" stepKey="clickClose" after="waitForClickClose"/>
+
+        <!-- End date First Staging S5-->
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.datepickerEndDate}}" stepKey="waitForClickDatePickerEndDay" after="clickClose"/>
+        <click selector="{{AdminStagingSlideOutSection.datepickerEndDate}}" stepKey="clickDatePickerEndDay" after="waitForClickDatePickerEndDay"/>
+        <grabTextFrom selector="{{AdminStagingSlideOutSection.datapickerTime}}" stepKey="grabEndTimeS5" after="clickDatePickerEndDay"/>
+        <grabTextFrom selector="{{AdminStagingSlideOutSection.datapickerCurrentDay}}" stepKey="grabEndCurrentDayS5" after="grabEndTimeS5"/>
+        <grabTextFrom selector="{{AdminStagingSlideOutSection.datapickerMonth}}" stepKey="grabEndMonthS5" after="grabEndCurrentDayS5"/>
+        <grabValueFrom selector="{{AdminStagingSlideOutSection.datapickerYear}}" stepKey="grabEndYearS5" after="grabEndMonthS5"/>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.datepickerClose}}" stepKey="waitForClickCloseDatePicker" after="grabEndYearS5"/>
+        <click selector="{{AdminStagingSlideOutSection.datepickerClose}}" stepKey="clickCloseDatePicker" after="waitForClickCloseDatePicker"/>
+
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule" after="clickCloseDatePicker"/>
+
+        <actionGroup ref="AssertScheduleUpdateDataActionGroup" stepKey="assertScheduledChangesS5" after="saveSchedule">
+            <argument name="updateName" value="{{TemporaryUpdate.updateName}}"/>
+            <argument name="startDate" value="{$grabStartMonthS5} {$grabStartCurrentDayS5}, {$grabStartYearS5}"/>
+            <argument name="startTime" value="{$grabStartTimeS5}"/>
+            <argument name="endDate" value="{$grabEndMonthS5} {$grabEndCurrentDayS5}, {$grabEndYearS5}"/>
+        </actionGroup>
+    </test>
+</tests>

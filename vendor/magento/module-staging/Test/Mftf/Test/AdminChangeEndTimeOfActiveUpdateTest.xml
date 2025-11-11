@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminChangeEndTimeOfActiveUpdateTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Staging updates"/>
+            <title value="Admin Change end time of active update."/>
+            <description value="Admin Change end time of active update."/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-3853"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <!-- Create simple product -->
+            <createData entity="SimpleProduct2" stepKey="createSimpleProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <!-- Login to Admin page -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteProduct"/>
+            <!-- Logout from Admin page -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        </after>
+
+        <!-- Create first staging update -->
+        <actionGroup ref="AdminCreateStagingUpdateWithCustomDateRangeActionGroup" stepKey="createFirstStagingUpdate">
+            <argument value="+1 day" name="startDate"/>
+            <argument value="+2 day" name="endDate"/>
+            <argument value="S5UpdateNameStaging" name="stage"/>
+        </actionGroup>
+
+        <!-- Create second staging update -->
+        <actionGroup ref="AdminCreateStagingUpdateWithCustomDateRangeActionGroup" stepKey="createSecondStagingUpdate">
+            <argument value="+3 day" name="startDate"/>
+            <argument value="+6 day" name="endDate"/>
+            <argument value="S5UpdateNameStaging" name="stage"/>
+        </actionGroup>
+
+        <generateDate date="+2 day" format="m/d/Y g:i A" stepKey="generateEndDate"/>
+        <generateDate date="+4 day" format="m/d/Y g:i A" stepKey="generateStartDateForSecondStaging"/>
+
+        <!-- 1. Go to Content > Dashboard -->
+        <!-- 2. Click *Select > Preview* next to update from preconditions -->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="openStagingUpdateToEdit">
+            <argument name="update" value="S5UpdateNameStaging"/>
+        </actionGroup>
+
+        <!-- Change "End Date" -->
+        <waitForElementVisible selector="{{AdminStagingEditSection.endDate}}"  stepKey="waitForEditFirstStagingEndDate" />
+        <fillField selector="{{AdminStagingEditSection.endDate}}" userInput="{$generateStartDateForSecondStaging}" stepKey="editFirstStagingEndDate"/>
+        <waitForElementClickable selector="{{AdminMainActionsSection.save}}" stepKey="waitForSaveStagingUpdate" />
+        <click selector="{{AdminMainActionsSection.save}}" stepKey="saveStagingUpdate"/>
+        <waitForElementVisible selector="{{AdminMessagesSection.error}}" stepKey="waitErrorMessageAppeared"/>
+
+        <!-- This Error message will appear -->
+        <waitForText selector="{{AdminMessagesSection.errorMessage}}" userInput="Future Update already exists in this time range. Set a different range and try again."  stepKey="seeError"/>
+
+        <!-- 2. Click *Select > Preview* next to update from preconditions -->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="openStagingUpdateToEdit2">
+            <argument name="update" value="S5UpdateNameStaging"/>
+        </actionGroup>
+
+        <waitForElementVisible selector="{{AdminStagingEditSection.endDate}}"  stepKey="waitForEditFirstStagingEndDate2" />
+        <fillField selector="{{AdminStagingEditSection.endDate}}" userInput="{$generateEndDate}" stepKey="editFirstStagingEndDate2"/>
+        <waitForElementClickable selector="{{AdminMainActionsSection.save}}" stepKey="waitForSaveStagingUpdate2" />
+        <click selector="{{AdminMainActionsSection.save}}" stepKey="saveStagingUpdate2"/>
+        <waitForElementVisible selector="{{AdminMessagesSection.success}}" stepKey="waitSuccessMessageAppeared"/>
+    </test>
+</tests>

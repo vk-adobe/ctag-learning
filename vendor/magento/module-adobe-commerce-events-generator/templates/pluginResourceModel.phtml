@@ -1,0 +1,131 @@
+<?php
+/**
+ * Copyright © Magento, Inc. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+/** @var \Magento\AdobeCommerceOutOfProcessExtensibility\Model\Generator\ModuleBlock $block */
+/** @var string $namespace */
+/** @var string $name */
+/** @var string $interface */
+/** @var string $interfaceShort */
+/** @var array $methods */
+?>
+<?='<?php'; ?>
+
+# Generated code. DO NOT EDIT!
+
+/************************************************************************
+ *
+ * ADOBE CONFIDENTIAL
+ * ___________________
+ *
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are private by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ * ************************************************************************
+ */
+declare(strict_types=1);
+
+namespace <?=$namespace ?>;
+
+use Magento\AdobeCommerceEventsClient\Event\Converter\EventDataConverter;
+use Magento\AdobeCommerceEventsClient\Event\EventList;
+use Magento\AdobeCommerceEventsClient\Event\EventSubscriberInterface;
+use Magento\AdobeCommerceEventsClient\Event\Processor\EventProcessorInterface;
+use <?=$interface ?>;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Auto generated plugin for <?=$interface ?>
+
+ */
+class <?=$name ?>
+{
+    /**
+     * @var EventList
+     */
+    private $eventList;
+
+    /**
+     * @var EventDataConverter
+     */
+    private $eventDataConverter;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
+    /**
+     * @var EventProcessorInterface
+     */
+    private $eventProcessor;
+
+    /**
+     * @param EventList $eventList
+     * @param EventDataConverter $eventDataConverter
+     * @param LoggerInterface $logger
+     * @param EventProcessorInterface $eventProcessor
+     */
+    public function __construct(
+        EventList $eventList,
+        EventDataConverter $eventDataConverter,
+        LoggerInterface $logger,
+        EventProcessorInterface $eventProcessor
+    ) {
+        $this->eventList = $eventList;
+        $this->eventDataConverter = $eventDataConverter;
+        $this->logger = $logger;
+        $this->eventProcessor = $eventProcessor;
+    }
+
+<?php foreach ($methods as $method): ?>
+    /**
+     * Intercepts <?=$method['name'] ?> method and invokes after subscriptions if they are available
+     *
+     * @param <?=$interfaceShort ?> $subject
+     * @param mixed $result
+<?php foreach ($method['params'] as $param): ?>
+     * @param $<?=$param['name'] . PHP_EOL; ?>
+<?php endforeach; ?>
+     * @return mixed
+     */
+    public function after<?=$method['name'] ?>(<?=$interfaceShort ?> $subject, $result<?=$block->renderParametersForMethod($method); ?>)
+    {
+        try {
+            $eventCode = EventSubscriberInterface::EVENT_PREFIX_COMMERCE . EventSubscriberInterface::EVENT_TYPE_PLUGIN
+                . '.<?=$method['eventCode'] ?>';
+            $data = [
+<?php foreach ($method['params'] as $param): ?>
+                '<?=$param['name'] ?>' => $<?=$param['name'] ?>,
+<?php endforeach; ?>
+            ];
+
+            if (!empty($result)) {
+                $data['result'] = $result;
+            }
+
+            if ($this->eventList->isEventEnabled($eventCode)) {
+                $this->eventProcessor->processEvent($eventCode, $this->eventDataConverter->convert($data));
+            }
+        } catch (\Throwable $e) {
+            $this->logger->error(sprintf(
+                'Failed to save event data. Event code: "%s", Error: "%s"',
+                $eventCode,
+                $e->getMessage()
+            ));
+        }
+
+        return $result;
+    }
+<?php endforeach; ?>
+}

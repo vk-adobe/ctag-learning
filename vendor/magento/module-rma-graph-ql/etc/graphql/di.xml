@@ -1,0 +1,121 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\GraphQl\Schema\Type\Enum\DefaultDataMapper">
+        <arguments>
+            <argument name="map" xsi:type="array">
+                <item name="ReturnShippingTrackingStatusType" xsi:type="array">
+                    <item name="information" xsi:type="string">0</item>
+                    <item name="error" xsi:type="string">1</item>
+                </item>
+                <item name="ReturnStatus" xsi:type="array">
+                    <item name="pending" xsi:type="string">pending</item>
+                    <item name="unconfirmed" xsi:type="string">unconfirmed</item>
+                    <item name="authorized" xsi:type="string">authorized</item>
+                    <item name="partially_authorized" xsi:type="string">partially_authorized</item>
+                    <item name="received" xsi:type="string">received</item>
+                    <item name="received_on_item" xsi:type="string">partially_received</item>
+                    <item name="approved" xsi:type="string">approved</item>
+                    <item name="approved_on_item" xsi:type="string">partially_approved</item>
+                    <item name="rejected" xsi:type="string">rejected</item>
+                    <item name="rejected_on_item" xsi:type="string">partially_rejected</item>
+                    <item name="denied" xsi:type="string">denied</item>
+                    <item name="closed" xsi:type="string">closed</item>
+                    <item name="processed_and_closed" xsi:type="string">processed_closed</item>
+                </item>
+                <item name="ReturnItemStatus" xsi:type="array">
+                    <item name="pending" xsi:type="string">pending</item>
+                    <item name="authorized" xsi:type="string">authorized</item>
+                    <item name="received" xsi:type="string">received</item>
+                    <item name="approved" xsi:type="string">approved</item>
+                    <item name="rejected" xsi:type="string">rejected</item>
+                    <item name="denied" xsi:type="string">denied</item>
+                </item>
+                <item name="AttributeEntityTypeEnum" xsi:type="array">
+                    <item name="rma_item" xsi:type="string">rma_item</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\RmaGraphQl\Model\Formatter\RmaItem">
+        <arguments>
+            <argument name="metadataDataProvider" xsi:type="object">Magento\Rma\Model\Service\Eav\AttributeMetadataDataProvider</argument>
+        </arguments>
+    </type>
+    <type name="Magento\EavGraphQl\Model\Resolver\PageSpecificCustomAttributes">
+        <arguments>
+            <argument name="allowedPageTypes" xsi:type="array">
+                <item name="return_item_edit_form" xsi:type="array">
+                    <item name="model" xsi:type="object">Magento\Rma\Model\Service\RmaAttributesManagement</item>
+                    <item name="form" xsi:type="string">default</item>
+                </item>
+                <item name="return_items_listing" xsi:type="array">
+                    <item name="model" xsi:type="object">Magento\Rma\Model\Service\RmaAttributesManagement</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\EavGraphQl\Model\TypeResolver\AttributeMetadata">
+        <arguments>
+            <argument name="entityTypes" xsi:type="array">
+                <item name="RMA_ITEM" xsi:type="string">ReturnItemAttributeMetadata</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\EavGraphQl\Model\Output\GetAttributeDataComposite">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="rma_item" xsi:type="object">Magento\CustomerGraphQl\Model\Output\CustomerAttributeMetadata</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\CustomerGraphQl\Model\Output\CustomerAttributeMetadata">
+        <arguments>
+            <argument name="metadata" xsi:type="object">Magento\Rma\Model\Service\RmaAttributesManagement</argument>
+            <argument name="entityType" xsi:type="string">rma_item</argument>
+        </arguments>
+    </type>
+    <type name="Magento\EavGraphQl\Model\GetAttributeValueComposite">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="rma_item" xsi:type="object">Magento\RmaGraphQl\Model\Rma\Item\GetCustomAttributes</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\RmaGraphQl\Model\Rma\Item\GetCustomAttributes">
+        <arguments>
+            <argument name="frontendInputs" xsi:type="array">
+                <item name="multiselect" xsi:type="string">multiselect</item>
+                <item name="select" xsi:type="string">select</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\EavGraphQl\Model\GetAttributeSelectedOptionComposite">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="rma_item" xsi:type="object">Magento\RmaGraphQl\Model\Rma\Item\GetCustomSelectedOptionAttributes</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\SalesGraphQl\Model\GetOrderAvailableActions">
+        <arguments>
+            <argument name="actions" xsi:type="array">
+                <item name="is_return_available_action" xsi:type="object">Magento\RmaGraphQl\Model\GetOrderReturnAvailableActions</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

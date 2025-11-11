@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminSelectDeleteReportActionGroup">
+        <annotations>
+            <description>Admin select delete report under system report grid</description>
+        </annotations>
+        <arguments>
+            <argument name="reportGroup" type="string"/>
+        </arguments>
+        <conditionalClick selector="{{SystemReportSection.sortReportsIdInGrid('ascend')}}" dependentSelector="{{SystemReportSection.sortReportsIdInGrid('ascend')}}" visible="true" stepKey="adminClickOnIDSorterInGridToGetRecentlyCreatedReport"/>
+        <waitForElementClickable selector="{{SystemReportSection.clickSelectbtn(reportGroup)}}" stepKey="waitForSelectActionInSystemReport"/>
+        <click selector="{{SystemReportSection.clickSelectbtn(reportGroup)}}" stepKey="clickSelectActionInGridUnderActionInSystemReport"/>
+        <waitForElementClickable selector="{{SystemReportSection.clickDeletebtn}}" stepKey="waitForDeleteBtnInTheDropdownToNavigateToEnvironmentReport"/>
+        <click selector="{{SystemReportSection.clickDeletebtn}}" stepKey="clickDeleteBtnInTheDropdownToNavigateToEnvironmentReport"/>
+    </actionGroup>
+</actionGroups>

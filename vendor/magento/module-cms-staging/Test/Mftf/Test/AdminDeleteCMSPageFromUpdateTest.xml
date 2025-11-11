@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminDeleteCMSPageFromUpdateTest">
+        <annotations>
+            <features value="Cms"/>
+            <stories value="Delete CMS page from update"/>
+            <title value="Delete CMS page from update"/>
+            <description value="CMS page update can be removed from update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4432"/>
+        </annotations>
+        <before>
+            <createData entity="_defaultCmsPage" stepKey="createPreReqPage"/>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <actionGroup ref="EnabledWYSIWYGActionGroup" stepKey="enableWYSIWYG"/>
+        </before>
+        <after>
+            <actionGroup ref="DisabledWYSIWYGActionGroup" stepKey="disableWYSIWYG"/>
+            <deleteData createDataKey="createPreReqPage" stepKey="deletePreReqPage" />
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        </after>
+
+        <!--Open created cms page-->
+        <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openEditPage">
+            <argument name="page_id" value="$createPreReqPage.id$"/>
+        </actionGroup>
+
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="TemporaryUpdate"/>
+        </actionGroup>
+
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+
+        <actionGroup ref="CliIndexerReindexActionGroup" stepKey="runCronReindex">
+            <argument name="indices" value="catalog_category_product catalog_product_category catalogsearch_fulltext"/>
+        </actionGroup>
+
+        <!--Delete the created CMS update-->
+        <actionGroup ref="DeleteTheUpdateActionGroup" stepKey="DeleteTheUpdateActionGroup">
+            <argument name="fromStaging" value="TemporaryUpdate"/>
+            <argument name="slideOutHeadingTitle" value="Remove CMS page from Update"/>
+            <argument name="warningMessageType" value="page"/>
+        </actionGroup>
+
+        <!-- Wait for schedule to apply. -->
+        <wait time="120" stepKey="waitForUpdateStart"/>
+
+        <!--verify page on frontend-->
+        <actionGroup ref="StorefrontGoToCMSPageActionGroup" stepKey="navigateToPageOnStoreFront">
+            <argument name="identifier" value="$createPreReqPage.identifier$"/>
+        </actionGroup>
+        <actionGroup ref="AssertStoreFrontCMSPageActionGroup" stepKey="verifyPageDataOnFrontend">
+            <argument name="cmsTitle" value="$createPreReqPage.title$"/>
+            <argument name="cmsContent" value="$createPreReqPage.content$"/>
+            <argument name="cmsContentHeading" value="$createPreReqPage.content_heading$"/>
+        </actionGroup>
+
+        <actionGroup ref="GoToStagingDashboardGridActionGroup" stepKey="goToGridDashboard">
+            <argument name="updateName" value="{{TemporaryUpdate.updateName}}"/>
+        </actionGroup>
+    </test>
+</tests>

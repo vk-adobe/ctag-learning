@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateUserWithRestrictedScopeCanAddCategoriesToCartPriceRulesConditionsTest">
+        <annotations>
+            <features value="AdminGws"/>
+            <stories value="Create users"/>
+            <title value="User with restricted scope can add categories to cart price rules conditions"/>
+            <description value="Admin creates new user with restricted scope can add categories to cart price rules conditions and then create cart price rule as new admin user"/>
+            <testCaseId value="AC-5171"/>
+            <severity value="MAJOR"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="login"/>
+        </before>
+        <after>
+            <!--Logout from the newly created user-->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutOfCurrentUser"/>
+            <!--Login as a admin-->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin" />
+            <!--Delete created user-->
+            <actionGroup ref="AdminDeleteUserActionGroup" stepKey="deleteRestrictedAdmin">
+                <argument name="user" value="NewAdminUser"/>
+            </actionGroup>
+            <actionGroup ref="ClearFiltersAdminDataGridActionGroup" stepKey="clearFilterAfterDeletingNewAdminUser"/>
+            <!--Delete created user role-->
+            <actionGroup ref="AdminDeleteCreatedRoleActionGroup" stepKey="deleteRestrictedRole">
+                <argument name="role" value="adminRole"/>
+            </actionGroup>
+            <actionGroup ref="ClearFiltersAdminDataGridActionGroup" stepKey="clearFilterAfterDeletingNewAdminRole"/>
+            <!--Delete created cart price rule-->
+            <actionGroup ref="DeleteCartPriceRuleByName" stepKey="deleteCartPriceRule">
+                <argument name="ruleName" value="{{PriceRuleWithCondition.name}}"/>
+            </actionGroup>
+            <clearField selector="{{AdminCartPriceRulesSection.filterByNameInput}}" stepKey="clearRuleName"/>
+            <actionGroup ref="CliIndexerReindexActionGroup" stepKey="reindex">
+                <argument name="indices" value=""/>
+            </actionGroup>
+            <!--Logout-->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Create user role with resource access-->
+        <actionGroup ref="AdminStartCreateUserRoleActionGroup" stepKey="startCreateUserRole">
+            <argument name="roleName" value="{{adminRole.name}}"/>
+            <argument name="userPassword" value="{{_CREDS.magento/MAGENTO_ADMIN_PASSWORD}}"/>
+            <argument name="resourceAccess" value="Custom"/>
+            <argument name="storeName" value="{{_defaultWebsite.name}}"/>
+        </actionGroup>
+        <actionGroup ref="AdminSelectUserRoleResourceActionGroup" stepKey="addCategoryAccess">
+            <argument name="resourceId" value="Magento_Catalog::categories_anchor"/>
+        </actionGroup>
+        <actionGroup ref="AdminSelectUserRoleResourceActionGroup" stepKey="addCartPriceRuleAccess">
+            <argument name="resourceId" value="Magento_SalesRule::quote_anchor"/>
+        </actionGroup>
+        <actionGroup ref="AdminSaveUserRoleActionGroup" stepKey="saveRole"/>
+        <!--Create user role-->
+        <actionGroup ref="AdminCreateUserWithRoleActionGroup" stepKey="createRestrictedAdmin">
+            <argument name="role" value="adminRole"/>
+            <argument name="user" value="NewAdminUser"/>
+        </actionGroup>
+        <!-- Login as newly created admin user -->
+        <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsRestrictedAdmin">
+            <argument name="username" value="{{NewAdminUser.username}}"/>
+            <argument name="password" value="{{NewAdminUser.password}}"/>
+        </actionGroup>
+        <!--Create cart price rule and see if it is saved-->
+        <actionGroup ref="AdminCreateConditionsInCartPriceRuleActionGroup" stepKey="createRuleWithCondition">
+            <argument name="ruleName" value="PriceRuleWithCondition"/>
+            <argument name="condition1" value="Products subselection"/>
+            <argument name="condition2" value="Category"/>
+            <argument name="ruleToChange2" value="..."/>
+            <argument name="category" value="2"/>
+        </actionGroup>
+    </test>
+</tests>

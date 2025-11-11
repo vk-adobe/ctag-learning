@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminVerifyCMSPageUpdateDetailsInStagingDashboardActionGroup">
+
+        <arguments>
+            <argument name="pageName" type="string"/>
+            <argument name="pageSku" type="string"/>
+        </arguments>
+        <scrollTo selector="{{AdminStagingEditSection.cmsPageTab}}" stepKey="scrollToCMSPageSection" />
+        <waitForElementClickable selector="{{AdminStagingEditSection.cmsPageTab}}" stepKey="waitForCMSPageSection"/>
+        <click selector="{{AdminStagingEditSection.cmsPageTab}}" stepKey="expandCMSPagesSection"/>
+        <waitForElementVisible selector="{{AdminStagingEditSection.entityDetailText(pageName)}}" stepKey="assertPageNameInPageTab"/>
+        <waitForElementVisible selector="{{AdminStagingEditSection.entityDetailText(pageSku)}}" stepKey="assertPageSKUInPageTab"/>
+    </actionGroup>
+</actionGroups>

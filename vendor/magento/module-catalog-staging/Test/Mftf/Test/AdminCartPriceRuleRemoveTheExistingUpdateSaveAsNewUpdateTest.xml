@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCartPriceRuleRemoveTheExistingUpdateSaveAsNewUpdateTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Remove the existing update for cart price rule and then save as new update"/>
+            <title value="Cart Price Rule >> Remove the existing Update >> Save as New Update"/>
+            <description value="Remove the existing update for cart price rule and then save as new update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4357"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <actionGroup ref="AdminCreateCartPriceRuleActionGroup" stepKey="createCartPriceRule">
+                <argument name="ruleName" value="TestCartPriceRule"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="DeleteCartPriceRuleByName" stepKey="deleteCartPriceRule">
+                <argument name="ruleName" value="{{TestCartPriceRule.name}}"/>
+            </actionGroup>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="amOnCartPriceList"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRule">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillTemporaryUpdateActionGroup" stepKey="fillStagingUpdate1">
+            <argument name="stage" value="UpdateWithDatePlusTwoDays"/>
+        </actionGroup>
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveTheSchedule"/>
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="openCartPriceList"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRuleAgain">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+        <!--Edit the update >> Remove the existing Update >> Save as New Update -->
+        <actionGroup ref="SaveAsANewUpdateActionGroup" stepKey="saveNewUpdateFromRemoveCategoryUpdate">
+            <argument name="fromStaging" value="UpdateWithDatePlusTwoDays"/>
+            <argument name="stage" value="PermanentUpdatePlus5min"/>
+            <argument name="slideOutHeadingTitle" value="Remove Cart Price Rule from Update"/>
+        </actionGroup>
+        <!-- Verify Schedule Update -->
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(PermanentUpdatePlus5min.updateName)}}" userInput="{{PermanentUpdatePlus5min.updateName}}" stepKey="seeUpdateName"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(PermanentUpdatePlus5min.updateDescription)}}" userInput="{{PermanentUpdatePlus5min.updateDescription}}" stepKey="seeUpdateDescription"/>
+    </test>
+</tests>

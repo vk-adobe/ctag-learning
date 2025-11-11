@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCartPriceRuleEditTheExistingUpdateTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Edit the existing update for cart price rule"/>
+            <title value="Edit the existing update for cart price rule"/>
+            <description value="Edit the existing update for cart price rule"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4657"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <actionGroup ref="AdminCreateCartPriceRuleActionGroup" stepKey="createCartPriceRule">
+                <argument name="ruleName" value="TestCartPriceRule"/>
+            </actionGroup>
+        </before>
+        <after>
+            <actionGroup ref="DeleteCartPriceRuleByName" stepKey="deleteCartPriceRule">
+                <argument name="ruleName" value="{{TestCartPriceRule.name}}"/>
+            </actionGroup>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="amOnCartPriceList"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRule">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillTemporaryUpdateActionGroup" stepKey="fillStagingUpdate1">
+            <argument name="stage" value="UpdateWithDatePlusTwoDays"/>
+        </actionGroup>
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveTheSchedule"/>
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="openCartPriceList"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRuleAgain">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+        <!--Click Edit/View for created update-->
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.viewEdit}}" stepKey="waitForElementViewEditVisible"/>
+        <click selector="{{AdminStagingSlideOutSection.viewEdit}}" stepKey="clickViewEdit"/>
+        <waitForPageLoad stepKey="waitForViewAndEditSlideOut"/>
+        <!--Verify Edit Existing Update and Assign To Another Update is visible"-->
+        <waitForElementVisible selector="{{AdminStagingEditSection.editExistingUpdateText}}" stepKey="waitForEditExistingUpdate"/>
+        <waitForElementVisible selector="{{AdminStagingEditSection.assignToAnotherUpdate}}" stepKey="waitForAssignToAnotherUpdate"/>
+        <!-- Edit start and end date -->
+        <generateDate date="+10 day" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+20 day" format="m/j/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="FillScheduleUpdateHeaderForProductActionGroup" stepKey="fillScheduleUpdate">
+            <argument name="staging" value="S18UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveTheScheduleAgain"/>
+        <!-- Verify Schedule Update -->
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(S18UpdateNameStaging.updateName)}}" userInput="{{S18UpdateNameStaging.updateName}}" stepKey="seeUpdateName"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(S18UpdateNameStaging.updateDescription)}}" userInput="{{S18UpdateNameStaging.updateDescription}}" stepKey="seeUpdateDescription"/>
+    </test>
+</tests>

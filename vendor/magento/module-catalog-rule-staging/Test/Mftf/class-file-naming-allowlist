@@ -1,0 +1,6 @@
+AdminCatalogPriceRuleGrid
+AdminNewCatalogPriceRuleActions
+AdminNewCatalogPriceRuleConditions
+AdminNewCatalogPriceRule
+AdminAssertCustomerGroupOnCatalogPriceRuleForm
+ApplyUpdatedRuleStagingByCron

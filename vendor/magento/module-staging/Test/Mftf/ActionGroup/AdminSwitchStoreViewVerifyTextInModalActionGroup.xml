@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2025 Adobe
+  * All Rights Reserved.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminSwitchStoreViewVerifyTextInModalActionGroup" extends="AdminSwitchStoreViewModalActionGroup">
+        <annotations>
+            <description>Verify the text in switch storeview model popup for assertion</description>
+        </annotations>
+        <arguments>
+            <argument name="storeView" defaultValue="_defaultStore.name"/>
+        </arguments>
+        <waitForText userInput="Please confirm scope switching. All data that hasn't been saved will be lost."
+                     selector="{{AdminConfirmationModalSection.message}}" stepKey="waitForPopupText" before="waitingForInformationModal"/>
+    </actionGroup>
+</actionGroups>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateNewTemporaryUpdateForVirtualProductTest" >
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Create a new temporary Update for Virtual Product"/>
+            <title value="Create a new temporary Update for Virtual Product"/>
+            <description value="Create a new temporary Update for Virtual Product"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-5079"/>
+        </annotations>
+
+        <before>
+            <!-- create default category -->
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+
+            <!-- create virtual product -->
+            <createData entity="VirtualProduct" stepKey="createVirtualProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+
+            <!-- assign virtual product to default category -->
+            <createData entity="AssignProductToCategory" stepKey="assignCategoryToVirtualProduct">
+                <requiredEntity createDataKey="createCategory"/>
+                <requiredEntity createDataKey="createVirtualProduct"/>
+            </createData>
+
+            <!-- create customer -->
+            <createData entity="CustomerEntityOne" stepKey="createCustomer"/>
+        </before>
+
+        <after>
+            <!-- delete category,product,customer -->
+            <deleteData createDataKey="createVirtualProduct" stepKey="deleteVirtualProduct"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteSimpleCategory"/>
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer" />
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+        </after>
+
+        <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+
+        <!-- Search virtual product in the grid -->
+        <actionGroup ref="AdminClearFiltersActionGroup" stepKey="openProductCatalogPage"/>
+        <actionGroup ref="OpenEditProductOnBackendActionGroup" stepKey="clickFirstRowToOpenVirtualProduct">
+            <argument name="product" value="$$createVirtualProduct$$"/>
+        </actionGroup>
+
+        <!-- Go to the edit page of the product that we just created -->
+        <amOnPage url="{{AdminProductEditPage.url($$createVirtualProduct.id$$)}}" stepKey="visitAdminProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPageLoad"/>
+
+        <actionGroup ref="CliIndexerReindexActionGroup" stepKey="runCronReindex" after="assertScheduledChangesS5">
+            <argument name="indices" value="catalog_category_product catalog_product_category catalogsearch_fulltext"/>
+        </actionGroup>
+
+        <!-- Open Product Staging preview -->
+        <actionGroup ref="GoToProductStagingPreview" stepKey="openStagingPreviewPage">
+            <argument name="productId" value="$createVirtualProduct.id$"/>
+            <argument name="updateName" value="{{TemporaryUpdate.updateName}}"/>
+        </actionGroup>
+        <actionGroup ref="FocusOnStagingPreviewIframe" stepKey="focusOnStagedProductPreview"/>
+
+        <!-- Close Preview tab -->
+        <closeTab stepKey="closePreviewTab"/>
+
+        <!-- Wait for schedule to apply. -->
+        <wait time="120" stepKey="waitForUpdateStart"/>
+
+        <actionGroup ref="StorefrontNavigateCategoryPageActionGroup" stepKey="openCategoryPage">
+            <argument name="category" value="$$createCategory$$"/>
+        </actionGroup>
+        <waitForElementVisible selector="{{StorefrontCategoryMainSection.specifiedProductItemInfo($createVirtualProduct.name$)}}" stepKey="seeProductInCategoryPage"/>
+
+        <!--Open the product -->
+        <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductFromCategory">
+            <argument name="category" value="$createCategory$"/>
+            <argument name="product" value="$createVirtualProduct$"/>
+        </actionGroup>
+
+        <!-- Wait for schedule to apply. -->
+        <wait time="120" stepKey="waitForUpdateToEnd"/>
+
+        <actionGroup ref="StorefrontNavigateCategoryPageActionGroup" stepKey="openCategoryPageAgain">
+            <argument name="category" value="$$createCategory$$"/>
+        </actionGroup>
+        <waitForElementVisible selector="{{StorefrontCategoryMainSection.specifiedProductItemInfo($createVirtualProduct.name$)}}" stepKey="seeProductInCategoryPageAfterUpdate"/>
+
+        <!-- Open product for edit -->
+        <amOnPage url="{{AdminProductEditPage.url($$createVirtualProduct.id$$)}}" stepKey="goToAdminProductEditPage2"/>
+        <dontSee selector="{{AdminStagingSlideOutSection.scheduledChanges}}" stepKey="dontSeeBlockScheduledChanges"/>
+    </test>
+</tests>

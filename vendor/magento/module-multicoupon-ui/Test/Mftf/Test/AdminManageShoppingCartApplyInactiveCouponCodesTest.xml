@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/************************************************************************
+ *
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ * ************************************************************************
+ */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminManageShoppingCartApplyInactiveCouponCodesTest">
+        <annotations>
+            <features value="AdvancedCheckout"/>
+            <stories value="Manage Shopping Cart With Multiple Coupons"/>
+            <title value="In Manage shopping cart, try to apply inactive coupon codes to it"/>
+            <description value="In Manage shopping cart, try to apply inactive coupon codes to it"/>
+            <severity value="AVERAGE"/>
+            <testCaseId value="LYNX-370"/>
+        </annotations>
+        <before>
+            <createData entity="SimpleProduct2" stepKey="simpleProduct">
+                <field key="price">100</field>
+            </createData>
+            <createData entity="Simple_US_Customer" stepKey="createCustomer"/>
+            <actionGroup ref="CliIndexerReindexActionGroup" stepKey="reindex">
+                <argument name="indices" value=""/>
+            </actionGroup>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <createData entity="SalesRuleSpecificCouponWithFixedDiscount" stepKey="createCartPriceRule"/>
+            <createData entity="SimpleSalesRuleCoupon" stepKey="createCouponForCartPriceRule">
+                <requiredEntity createDataKey="createCartPriceRule"/>
+            </createData>
+            <createData entity="InactiveSalesRuleSpecificCouponWithFixedAmountDiscount" stepKey="createInactiveCartPriceRule"/>
+            <createData entity="SimpleSalesRuleCoupon" stepKey="createCouponForInactiveCartPriceRule">
+                <requiredEntity createDataKey="createInactiveCartPriceRule"/>
+            </createData>
+            <magentoCLI command="config:set sales/multicoupon/maximum_number_of_coupons_per_order 2" stepKey="EnablingMulticoupon"/>
+        </before>
+        <after>
+            <magentoCLI command="config:set sales/multicoupon/maximum_number_of_coupons_per_order 1" stepKey="DisablingMulticoupon"/>
+            <deleteData createDataKey="createCartPriceRule" stepKey="deleteCartPriceRule"/>
+            <deleteData createDataKey="createInactiveCartPriceRule" stepKey="deleteInactiveCartPriceRule"/>
+            <actionGroup ref="AdminClearCustomersFiltersActionGroup" stepKey="clearCustomersFilter"/>
+            <deleteData createDataKey="simpleProduct" stepKey="deleteSimpleProduct"/>
+            <deleteData createDataKey="createCustomer" stepKey="deleteCustomer"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <actionGroup ref="OpenEditCustomerFromAdminActionGroup" stepKey="openCustomerEditPage">
+            <argument name="customer" value="$createCustomer$" />
+        </actionGroup>
+
+        <!-- Click on Manage Shopping Cart-->
+        <click selector="{{AdminCustomerMainActionsSection.manageShoppingCart}}" stepKey="clickManageShoppingCartButton"/>
+        <waitForPageLoad stepKey="waitForPageLoaded"/>
+
+        <!-- Add Product To Shopping Cart from Product tab-->
+        <actionGroup ref="AdminAddProductToShoppingCartActionGroup" stepKey="addProductToShoppingCart">
+            <argument name="productName" value="$simpleProduct.name$" />
+        </actionGroup>
+        <seeInField userInput="1" selector="{{AdminCustomerShoppingCartProductItemSection.addedProductQty($simpleProduct.name$)}}" stepKey="seeCorrectQty"/>
+
+        <!-- Apply Active coupon -->
+        <actionGroup ref="AdminApplyCouponToShoppingCartActionGroup" stepKey="applyCoupon">
+            <argument name="couponCode" value="$$createCouponForCartPriceRule.code$$"/>
+        </actionGroup>
+        <see selector="{{AdminCartFormItemsSection.totalDiscount}}" userInput="-$10.00" stepKey="seeDiscountAmountAfterApplyInactiveCoupon"/>
+
+        <!-- Apply Inactive coupon -->
+        <actionGroup ref="AdminApplyCouponToShoppingCartActionGroup" stepKey="applyInactiveCoupon">
+            <argument name="couponCode" value="$$createCouponForInactiveCartPriceRule.code$$"/>
+        </actionGroup>
+        <see selector="{{AdminCartFormItemsSection.couponErrorMessage}}" userInput="The following coupon codes could not be applied: &quot;$$createCouponForInactiveCartPriceRule.code$$&quot;." stepKey="seeInactiveCouponErrorMessage"/>
+        <see selector="{{AdminCartFormItemsSection.totalDiscount}}" userInput="-$10.00" stepKey="seeDiscountAmountAfterApplyInactiveCouponAgain"/>
+    </test>
+</tests>

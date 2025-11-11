@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="AdminCreatePermanentUpdateForGroupedProductTest">
+    <annotations>
+      <features value="Staging"/>
+      <stories value="Staging updates"/>
+      <title value="Create permanent update for a grouped product"/>
+      <description value="Admin should be able to create permanent scheduled update for a grouped product"/>
+      <severity value="MAJOR"/>
+      <testCaseId value="AC-4732"/>
+      <group value="staging"/>
+    </annotations>
+    <before>
+      <!--Create two simple products-->
+      <createData entity="ApiProductWithDescription" stepKey="createSimpleProductOne">
+        <field key="price">5</field>
+      </createData>
+      <createData entity="ApiProductWithDescription" stepKey="createSimpleProductTwo">
+        <field key="price">10</field>
+      </createData>
+      <!-- Create grouped product with two simple products -->
+      <createData entity="ApiGroupedProduct" stepKey="createGroupedProduct"/>
+      <createData entity="OneSimpleProductLink" stepKey="addFirstProductToLink">
+        <requiredEntity createDataKey="createGroupedProduct"/>
+        <requiredEntity createDataKey="createSimpleProductOne"/>
+      </createData>
+      <updateData entity="OneMoreSimpleProductLink" createDataKey="addFirstProductToLink" stepKey="addSecondProductToLink">
+        <requiredEntity createDataKey="createGroupedProduct"/>
+        <requiredEntity createDataKey="createSimpleProductTwo"/>
+      </updateData>
+    </before>
+    <after>
+      <!-- Delete the created staging update -->
+      <actionGroup ref="DeleteTheUpdateActionGroup" stepKey="deleteUpdate">
+        <argument name="fromStaging" value="PermanentUpdatePlus5min"/>
+      </actionGroup>
+      <magentoCLI command="cron:run" arguments="--group staging" stepKey="cronRun"/>
+      <magentoCLI command="cron:run" arguments="--group staging" stepKey="cronRunTwice"/>
+      <actionGroup ref="StagingDashboardDontSeeUpdateActionGroup" stepKey="searchAndDontSeeStagingUpdate">
+        <argument name="staging" value="PermanentUpdatePlus5min"/>
+      </actionGroup>
+      <!-- Delete created data -->
+      <deleteData createDataKey="createSimpleProductOne" stepKey="deleteSimpleProductOne"/>
+      <deleteData createDataKey="createSimpleProductTwo" stepKey="deleteSimpleProductTwo"/>
+      <deleteData createDataKey="createGroupedProduct" stepKey="deleteGroupedProduct"/>
+      <actionGroup ref="StagingDashboardClearFiltersActionGroup" stepKey="clearStagingFilters"/>
+      <actionGroup ref="AdminClearFiltersActionGroup" stepKey="clearProductFilters"/>
+      <!-- Logout from Admin Panel -->
+      <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+    </after>
+      <!-- 1. Login to Magento backend -->
+      <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+    <!-- Open Grouped Product -->
+    <actionGroup ref="SearchForProductOnBackendActionGroup" stepKey="searchProduct">
+      <argument name="product" value="$$createGroupedProduct$$"/>
+    </actionGroup>
+    <waitForElementClickable selector="{{AdminProductGridSection.productGridNameProduct('$$createGroupedProduct.name$$')}}" stepKey="waitForProductInGrid"/>
+    <click selector="{{AdminProductGridSection.productGridNameProduct('$$createGroupedProduct.name$$')}}" stepKey="openProductForEdit"/>
+    <waitForElementVisible selector="{{AdminStagingSlideOutSection.scheduledChanges}}" stepKey="seeBlockScheduledChanges"/>
+      <!-- 1. Create Scheduled Update -->
+      <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+          <argument name="stage" value="PermanentUpdatePlus5min"/>
+      </actionGroup>
+    <!-- Grab start date for assertion -->
+    <waitForElementClickable selector="{{AdminStagingSlideOutSection.datepickerStartDate}}" stepKey="verifyDatePickerFieldIsClickable"/>
+    <click selector="{{AdminStagingSlideOutSection.datepickerStartDate}}" stepKey="openDatePickerStartDay"/>
+    <waitForElementVisible selector="{{AdminStagingSlideOutSection.datapickerCurrentDay}}" stepKey="waitForDateToBeVisible"/>
+    <grabTextFrom selector="{{AdminStagingSlideOutSection.datapickerCurrentDay}}" stepKey="grabStartCurrentDay"/>
+    <grabTextFrom selector="{{AdminStagingSlideOutSection.datapickerMonth}}" stepKey="grabStartMonth"/>
+    <grabValueFrom selector="{{AdminStagingSlideOutSection.datapickerYear}}" stepKey="grabStartYear"/>
+    <click selector="{{AdminStagingSlideOutSection.datepickerClose}}" stepKey="closeDatePicker"/>
+      <!-- 1. Save Scheduled Update -->
+      <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveProductScheduleUpdate">
+          <argument name="staging" value="PermanentUpdatePlus5min"/>
+      </actionGroup>
+    <!-- Assert scheduled update -->
+    <waitForText userInput="Scheduled Changes" stepKey="assertScheduleUpdateBlockPresent"/>
+    <waitForElementVisible selector="{{AdminScheduledChangesSection.scheduleStartDate('{$grabStartMonth} {$grabStartCurrentDay}, {$grabStartYear}')}}" stepKey="seeScheduleStartDate"/>
+    <waitForElementVisible selector="{{AdminScheduledChangesSection.viewEditLink}}" stepKey="assertViewEditLink"/>
+    <waitForElementVisible selector="{{AdminScheduledChangesSection.previewLink}}" stepKey="assertPreviewLink"/>
+  </test>
+</tests>

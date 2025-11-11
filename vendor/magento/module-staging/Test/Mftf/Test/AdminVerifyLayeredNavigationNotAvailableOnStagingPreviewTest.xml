@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminVerifyLayeredNavigationNotAvailableOnStagingPreviewTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Staging updates"/>
+            <title value="Check Layered Navigation Should not display in Staging Preview"/>
+            <description value="Admin verify non availability of layered navigation on Staging Dashboard"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4531"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <createData entity="SimpleSubCategory" stepKey="createCategory"/>
+            <createData entity="SimpleProduct3"  stepKey="createSimpleProduct">
+                <field key="price">20</field>
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <actionGroup ref="AdminOpenCategoryPageActionGroup" stepKey="goToAdminCategoryIndexPage"/>
+            <actionGroup ref="AdminExpandCategoryTreeActionGroup" stepKey="expandCategoryTree"/>
+            <actionGroup ref="AssertAdminCategoryIsListedInCategoriesTreeActionGroup" stepKey="seeCategoryInTree">
+                <argument name="categoryName" value="$$createCategory.name$$"/>
+            </actionGroup>
+            <actionGroup ref="AdminCategoriesOpenCategoryActionGroup" stepKey="openCategory">
+                <argument name="category" value="$$createCategory$$"/>
+            </actionGroup>
+            <!--Disable Anchor for category -->
+            <scrollTo selector="{{CategoryDisplaySettingsSection.DisplaySettingTab}}" x="0" y="-80" stepKey="scrollToDisplaySetting"/>
+            <click selector="{{CategoryDisplaySettingsSection.DisplaySettingTab}}" stepKey="selectDisplaySetting"/>
+            <click selector="{{CategoryDisplaySettingsSection.anchorLabel}}" stepKey="uncheckAnchor"/>
+            <click selector="{{CategoryDisplaySettingsSection.anchorLabel}}" stepKey="checkAnchor"/>
+            <click selector="{{AdminCategoryMainActionsSection.SaveButton}}" stepKey="saveSubCategoryAgain"/>
+            <!--Create the staging update-->
+            <actionGroup ref="AdminCreateStagingUpdateWithCustomDateRangeActionGroup" stepKey="createFirstStagingUpdate">
+                <argument value="+1 day" name="startDate"/>
+                <argument value="+2 day" name="endDate"/>
+                <argument value="S5UpdateNameStaging" name="stage"/>
+            </actionGroup>
+            <!-- Configure Layered Navigation in Stores -> Configuration -> Catalog -> Layered Navigation -->
+            <amOnPage url="{{CatalogConfigPage.url}}" stepKey="navigateToConfigurationPage"/>
+            <waitForPageLoad stepKey="waitForPageLoad"/>
+            <conditionalClick selector="{{LayeredNavigationSection.layeredNavigation}}" dependentSelector="{{LayeredNavigationSection.CheckIfTabExpand}}" visible="true" stepKey="expandLayeredNavigationTab"/>
+            <waitForElementVisible selector="{{LayeredNavigationSection.NavigationStepCalculationSystemValue}}" stepKey="waitForUseSystemValueVisible"/>
+            <!-- Display Product Count = yes; Price Navigation Step Calculation = Manual; Default Price Navigation Step = 102 -->
+            <uncheckOption selector="{{LayeredNavigationSection.NavigationStepCalculationSystemValue}}" stepKey="uncheckUseSystemValue"/>
+            <selectOption selector="{{LayeredNavigationSection.NavigationStepCalculation}}" userInput="Automatic (equalize price ranges)" stepKey="selectOption"/>
+            <click selector="{{ContentManagementSection.Save}}" stepKey="saveConfig" />
+            <actionGroup ref="CliCacheFlushActionGroup" stepKey="flushCache">
+                <argument name="tags" value=""/>
+            </actionGroup>
+        </before>
+        <after>
+            <magentoCLI command="config:set catalog/layered_navigation/display_product_count 0" stepKey="disableLayeredNavigation"/>
+            <!-- Delete Product -->
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteSimpleProduct"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <!-- Logout -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- See in dashboard staging update -->
+        <actionGroup ref="StagingDashboardSearchUpdateActionGroup" stepKey="seeUpdateInDashboard">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <click selector="{{AdminGridFilterControls.filters}}" stepKey="clickOnFilters"/>
+        <waitForElementNotVisible selector="{{AdminStagingDashboardSection.priceFilter}}" stepKey="dontSeePriceFilter" />
+    </test>
+</tests>

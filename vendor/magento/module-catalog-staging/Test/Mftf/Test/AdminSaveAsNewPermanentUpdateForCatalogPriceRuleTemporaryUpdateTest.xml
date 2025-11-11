@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminSaveAsNewPermanentUpdateForCatalogPriceRuleTemporaryUpdateTest" extends="StagingDashboardProvideAbilityToViewAndEditForUpdatesWithCatalogPriceRuleTest">
+        <annotations>
+            <features value="CatalogStaging"/>
+            <stories value="Save as a new permanent Update for Catalog Price Rule temporary update"/>
+            <title value="Save as a new permanent Update for Catalog Price Rule temporary update"/>
+            <description value="Save as a new permanent Update for Catalog Price Rule temporary update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4524"/>
+            <group value="staging"/>
+            <group value="CatalogStaging"/>
+        </annotations>
+
+        <!--Create the staging update-->
+        <actionGroup ref="AdminFillTemporaryUpdateActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="UpdateWithDatePlusTwoDays"/>
+        </actionGroup>
+
+        <comment userInput="BIC workaround" stepKey="openStagingUpdateToEdit"/>
+        <comment userInput="BIC workaround" stepKey="openAndEditCatalogPriceRuleDetails"/>
+        <comment userInput="BIC workaround" stepKey="saveNewCatalogPriceRule"/>
+        <comment userInput="BIC workaround" stepKey="openNewStagingUpdateToEdit"/>
+
+        <!-- Open Catalog Price Rule for Edit -->
+        <actionGroup ref="OpenCatalogPriceRuleActionGroup" stepKey="openCatalogPriceRuleForEdit1">
+            <argument name="ruleName" value="{{_defaultCatalogRule.name}}"/>
+        </actionGroup>
+
+        <!-- Click on View/Edit schedule update and then remove from update -->
+        <actionGroup ref="RemoveFromUpdateActionGroup" stepKey="clickOnViewEditScheduleAndRemoveFromUpdate">
+            <argument name="fromStaging" value="UpdateWithDatePlusTwoDays" />
+            <argument name="slideOutHeadingTitle" value="Remove Catalog Price Rule from Update" />
+        </actionGroup>
+
+        <!-- Update the value of schedule update -->
+        <actionGroup ref="AdminUpdateTemporaryUpdateToPermanentUpdateActionGroup" stepKey="updateTemporaryUpdateToPermanentUpdate" >
+            <argument name="stage" value="PermanentUpdateStaging" />
+        </actionGroup>
+
+        <!-- Assert update details -->
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleItemName}}" userInput="{{PermanentUpdateStaging.updateName}}" stepKey="assertScheduleUpdateName"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleItemDescription}}" userInput="{{PermanentUpdateStaging.updateDescription}}" stepKey="assertScheduleUpdateDescription"/>
+    </test>
+</tests>

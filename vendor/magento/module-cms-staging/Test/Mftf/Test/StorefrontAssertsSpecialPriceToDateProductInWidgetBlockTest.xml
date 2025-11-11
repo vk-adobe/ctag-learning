@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/**
+ * Copyright 2024 Adobe.
+ * All Rights Reserved.
+ */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="StorefrontAssertsSpecialPriceToDateProductInWidgetBlockTest">
+    <annotations>
+      <features value="Widget"/>
+      <stories value="Catalog Products list widget"/>
+      <title value="Storefront Asserts widget with condition Special date to"/>
+      <description value="Testcase verifies Only 1 product which have special price to date have to be displayed in widget block."/>
+      <severity value="MAJOR"/>
+      <testCaseId value="AC-4492"/>
+      <skip>
+        <issueId value="AC-4492">This functionality belongs to CE only</issueId>
+      </skip>
+    </annotations>
+  </test>
+</tests>

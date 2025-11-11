@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminUpdateAttributeValuesOnStagingUpdatePageActionGroup">
+        <annotations>
+            <description>Admin Update attribute values on staging slide out page.</description>
+        </annotations>
+        <arguments>
+            <argument name="productName" type="string" defaultValue="simple-product-UPDATED"/>
+            <argument name="productPrice" type="string" defaultValue="5.50"/>
+            <argument name="taxValue" type="string" defaultValue="Taxable Goods"/>
+            <argument name="weightValue" type="string" defaultValue="10"/>
+            <argument name="visibilityValue" type="string" defaultValue="Catalog, Search"/>
+            <argument name="country" type="string" defaultValue="Zimbabwe"/>
+        </arguments>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.name}}" stepKey="waitForNameFieldToBeVisible"/>
+        <fillField selector="{{AdminStagingSlideOutSection.name}}" userInput="{{productName}}" stepKey="fillName"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.priceInStagingPage}}" stepKey="waitForProductPriceToBeVisible"/>
+        <fillField selector="{{AdminStagingSlideOutSection.priceInStagingPage}}" userInput="{{productPrice}}" stepKey="fillNewProductPrice"/>
+        <waitForElement selector="{{AdminStagingSlideOutSection.tax}}" stepKey="waitForTaxToBeVisible"/>
+        <selectOption selector="{{AdminStagingSlideOutSection.tax}}" userInput="{{taxValue}}" stepKey="selectTax"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.weight}}" stepKey="waitForWeightFieldToBeVisible"/>
+        <fillField selector="{{AdminStagingSlideOutSection.weight}}" userInput="{{weightValue}}" stepKey="fillWeight"/>
+        <waitForElement selector="{{AdminStagingSlideOutSection.visibility}}" stepKey="waitForVisibilityFieldToBeVisible"/>
+        <selectOption selector="{{AdminStagingSlideOutSection.visibility}}" userInput="{{visibilityValue}}" stepKey="selectVisibility"/>
+        <waitForElement selector="{{AdminStagingSlideOutSection.countryOfManufacture}}" stepKey="waitForCountryToBeVisible"/>
+        <selectOption selector="{{AdminStagingSlideOutSection.countryOfManufacture}}" userInput="{{country}}" stepKey="selectCountry"/>
+    </actionGroup>
+</actionGroups>

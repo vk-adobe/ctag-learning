@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!--
+ /************************************************************************
+  *
+  * ADOBE CONFIDENTIAL
+  * ___________________
+  *
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  *
+  * NOTICE: All information contained herein is, and remains
+  * the property of Adobe and its suppliers, if any. The intellectual
+  * and technical concepts contained herein are proprietary to Adobe
+  * and its suppliers and are protected by all applicable intellectual
+  * property laws, including trade secret and copyright laws.
+  * Dissemination of this information or reproduction of this material
+  * is strictly forbidden unless prior written permission is obtained
+  * from Adobe.
+  * ************************************************************************
+  */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_AdminGws:etc/admingws.xsd">
+    <group name="rest_api" processor="Magento\WebapiRestGws\Model\ScopeValidator">
+        <callback class="Magento\Sales\Api\OrderRepositoryInterface\get" method="validateSalesOrderViewAction" />
+        <callback class="Magento\Sales\Api\OrderManagementInterface\getCommentsList" method="validateSalesOrderViewAction" />
+        <callback class="Magento\Sales\Api\OrderManagementInterface\getStatus" method="validateSalesOrderViewAction" />
+        <callback class="Magento\Sales\Api\OrderItemRepositoryInterface\get" method="validateSalesOrderItemViewAction" />
+        <callback class="Magento\Sales\Api\OrderManagementInterface\notify" method="validateSalesOrderViewAction" />
+        <callback class="Magento\Sales\Api\OrderAddressRepositoryInterface\save" method="validateSalesOrderViewAction" />
+        <callback class="Magento\Sales\Api\ShipOrderInterface\execute" method="validateSalesOrderViewAction" />
+        <callback class="Magento\Sales\Api\RefundOrderInterface\execute" method="validateSalesOrderViewAction" />
+        <callback class="Magento\Sales\Api\InvoiceOrderInterface\execute" method="validateSalesOrderViewAction" />
+        <callback class="Magento\Sales\Api\InvoiceRepositoryInterface\get" method="validateSalesInvoiceViewAction" />
+        <callback class="Magento\Sales\Api\InvoiceManagementInterface\getCommentsList" method="validateSalesInvoiceViewAction" />
+        <callback class="Magento\Sales\Api\InvoiceManagementInterface\notify" method="validateSalesInvoiceViewAction" />
+        <callback class="Magento\Sales\Api\InvoiceManagementInterface\setCapture" method="validateSalesInvoiceViewAction" />
+        <callback class="Magento\Sales\Api\InvoiceManagementInterface\setVoid" method="validateSalesInvoiceViewAction" />
+        <callback class="Magento\Sales\Api\RefundInvoiceInterface\execute" method="validateSalesInvoiceViewAction" />
+        <callback class="Magento\Sales\Api\CreditmemoRepositoryInterface\get" method="validateSalesCreditmemoViewAction" />
+        <callback class="Magento\Sales\Api\CreditmemoManagementInterface\getCommentsList" method="validateSalesCreditmemoViewAction" />
+        <callback class="Magento\Sales\Api\CreditmemoManagementInterface\notify" method="validateSalesCreditmemoViewAction" />
+        <callback class="Magento\Sales\Api\CreditmemoManagementInterface\cancel" method="validateSalesCreditmemoViewAction" />
+        <callback class="Magento\Sales\Api\CreditmemoManagementInterface\refund" method="validateSalesCreditmemoViewAction" />
+        <callback class="Magento\Sales\Api\ShipmentRepositoryInterface\get" method="validateSalesShipmentViewAction" />
+        <callback class="Magento\Sales\Api\ShipmentManagementInterface\getCommentsList" method="validateSalesShipmentViewAction" />
+        <callback class="Magento\Sales\Api\ShipmentManagementInterface\notify" method="validateSalesShipmentViewAction" />
+        <callback class="Magento\Sales\Api\ShipmentManagementInterface\getLabel" method="validateSalesShipmentViewAction" />
+        <callback class="Magento\Sales\Api\TransactionRepositoryInterface\get" method="validateSalesTransactionViewAction" />
+    </group>
+    <group name="collection_load_before" processor="Magento\WebapiRestGws\Model\Collections">
+        <callback class="Magento\Sales\Model\ResourceModel\Order\Collection" method="addStoreFieldToFilter" />
+        <callback class="Magento\Sales\Model\ResourceModel\Order\Item\Collection" method="addStoreFieldToFilter" />
+        <callback class="Magento\Sales\Model\ResourceModel\Order\Invoice\Collection" method="addStoreFieldToFilter" />
+        <callback class="Magento\Sales\Model\ResourceModel\Order\Creditmemo\Collection" method="addStoreFieldToFilter" />
+        <callback class="Magento\Sales\Model\ResourceModel\Order\Shipment\Collection" method="addStoreFieldToFilter" />
+        <callback class="Magento\Sales\Model\ResourceModel\Order\Payment\Transaction\Collection" method="limitTransactionEntityCollection" />
+    </group>
+    <group name="model_save_before" processor="Magento\WebapiRestGws\Model\Models">
+        <callback class="Magento\Sales\Model\Order" method="salesOrderSaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Item" method="salesOrderSaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Status\History" method="salesOrderSaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Creditmemo" method="salesOrderEntitySaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Creditmemo\Comment" method="salesItemSaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Payment\Transaction" method="salesOrderTransactionSaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Invoice\Comment" method="salesItemSaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Invoice" method="salesOrderEntitySaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Shipment" method="salesOrderEntitySaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Shipment\Comment" method="salesItemSaveBefore" />
+        <callback class="Magento\Sales\Model\Order\Shipment\Track" method="salesItemSaveBefore" />
+    </group>
+    <group name="model_delete_before" processor="Magento\WebapiRestGws\Model\Models">
+        <callback class="Magento\Sales\Model\Order\Shipment\Track" method="salesItemDeleteBefore" />
+    </group>
+</config>

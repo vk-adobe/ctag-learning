@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="StorefrontApplyGiftsCardsAndCouponCodesInWidgetIsShownOnOrderReviewPageForPayflowLinkTest">
+    <annotations>
+      <stories value="Payflow Link"/>
+      <title value="Apply gift cards or promo codes widget is shown on Order review page for Payflow Link"/>
+      <description value="As a guest, apply coupon and gift card while placing an order through paypal Payflow Link"/>
+      <severity value="MAJOR"/>
+      <testCaseId value="AC-4378"/>
+    </annotations>
+    <before>
+      <createData entity="GiftCardCodePool" after="createCustomer" stepKey="createCodePool"/>
+      <actionGroup ref="AddGiftCardAccountActionGroup" after="ConfigPayPalPayFlowLink" stepKey="createGiftCardAccount">
+        <argument name="website" value="Main Website" />
+        <argument name="balanceAmount" value="50" />
+      </actionGroup>
+    </before>
+    <after>
+      <actionGroup ref="AdminDeleteAllGiftCardAccountsActionGroup" after="disablePayPalPayFlow" stepKey="deleteGiftCardAccount"/>
+    </after>
+    <actionGroup ref="AdminGrabLastGiftCardAccountCodeActionGroup" before="addSimpleProductToCart" stepKey="grabGiftCardCode"/>
+    <waitForElementClickable selector="{{ReviewOrderSection.giftCardHeader}}" after="assertTotalAfterDiscountApplied" stepKey="waitForGiftCardHeaderToBeClickable"/>
+    <click selector="{{ReviewOrderSection.giftCardHeader}}" stepKey="clickGiftCardHeader" after="waitForGiftCardHeaderToBeClickable"/>
+    <waitForElementVisible selector="{{ReviewOrderSection.giftCardField}}" stepKey="waitForGiftCodeFieldToBeVisible" after="clickGiftCardHeader"/>
+    <fillField selector="{{ReviewOrderSection.giftCardField}}" userInput="$grabGiftCardCode" stepKey="fillGiftCodeField" after="waitForGiftCodeFieldToBeVisible"/>
+    <waitForElementClickable selector="{{ReviewOrderSection.addGiftCard}}" stepKey="waitForAddGiftCardToBeClickable" after="fillGiftCodeField"/>
+    <click selector="{{ReviewOrderSection.addGiftCard}}" stepKey="clickAddGiftCard" after="waitForAddGiftCardToBeClickable"/>
+    <waitForPageLoad stepKey="waitForCouponToBeApplied2" after="clickAddGiftCard"/>
+    <waitForElement selector="{{ReviewOrderSection.grandTotal('$55.00')}}" stepKey="assertTotalAfterGiftCardApplied" after="waitForCouponToBeApplied2"/>
+    <waitForElementClickable selector="{{ReviewOrderSection.placeOrderBtn}}" stepKey="waitForPlaceOrderButtonToBeClickable" after="assertTotalAfterGiftCardApplied"/>
+    <click selector="{{ReviewOrderSection.placeOrderBtn}}" stepKey="clickPlaceOrder" after="waitForPlaceOrderButtonToBeClickable"/>
+  </test>
+</tests>

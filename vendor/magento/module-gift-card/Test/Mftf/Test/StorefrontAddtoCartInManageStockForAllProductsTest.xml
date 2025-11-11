@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontAddtoCartInManageStockForAllProductsTest">
+        <annotations>
+            <features value="GiftCard"/>
+            <stories value="Enable Manage Stock During Product Creation"/>
+            <title value="Product Status is updated as out of stock when manage stock is set no in configuration"/>
+            <description value="Customer shouldn't be able to see add to cart button in the storefront if product is Out Of Stock"/>
+            <testCaseId value="AC-4167"/>
+            <severity value="MAJOR"/>
+        </annotations>
+        <before>
+            <createData entity="ApiGiftCard" after="createFirstConfigProductAddFirstChild" stepKey="createGiftProduct">
+               <requiredEntity createDataKey="createCategory"/>
+            </createData>
+        </before>
+        <after>
+            <deleteData createDataKey="createGiftProduct" after="deleteFirstConfigAttribute" stepKey="deleteGiftProduct"/>
+        </after>
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" after="saveSimpleProduct"  stepKey="navigateToGiftProductIndex">
+            <argument name="productId" value="$createGiftProduct.id$"/>
+        </actionGroup>
+        <!-- Manage Stock Advanced Inventory Section-->
+        <actionGroup ref="AdminClickOnAdvancedInventoryLinkActionGroup" after="navigateToGiftProductIndex" stepKey="clickOnAdvancedInventory"/>
+        <actionGroup ref="AdminSetManageStockConfigActionGroup" after="clickOnAdvancedInventory" stepKey="setManageStockConfig7">
+            <argument name="value" value="Yes"/>
+        </actionGroup>
+        <actionGroup ref="AdminFillAdvancedInventoryQtyActionGroup" after="setManageStockConfig7" stepKey="fillProductQty7">
+            <argument name="qty" value="500"/>
+        </actionGroup>
+        <!-- Save Advanced Inventory Section-->
+        <actionGroup ref="AdminSubmitAdvancedInventoryFormActionGroup" after="fillProductQty7" stepKey="clickOnDoneBtn6"/>
+        <!-- Add gift card product to category -->
+        <searchAndMultiSelectOption selector="{{AdminProductFormSection.categoriesDropdown}}" parameterArray="[$$createCategory.name$$]" after="clickOnDoneBtn6" stepKey="fillGiftCategory"/>
+        <!-- Save Product Page-->
+        <actionGroup ref="SaveProductFormActionGroup" after="fillGiftCategory"  stepKey="saveGiftProduct"/>
+        <actionGroup ref="CliIndexerReindexActionGroup" after="saveGiftProduct" stepKey="runCronIndexPage">
+            <argument name="indices" value=""/>
+        </actionGroup>
+        <!-- Should  see giftcard products in category -->
+        <waitForText userInput="$createGiftProduct.name$" selector="{{StorefrontCategoryMainSection.productsList}}" after="seeProductInCategory" stepKey="seeGiftProductInCategory"/>
+        <!-- Navigate Admin  To Set Stock Status as Out of Stock For Gift Card Product-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" after="saveSimpleProduct1" stepKey="navigateAgainToProductIndex1">
+            <argument name="productId" value="$createGiftProduct.id$"/>
+        </actionGroup>
+        <!-- Set Stock Status of Product to Out Of Stock-->
+        <waitForPageLoad after="navigateAgainToProductIndex1" stepKey="waitForGiftcardstockTobeLoaded"/>
+        <actionGroup ref="AdminSetStockStatusActionGroup" after="waitForGiftcardstockTobeLoaded" stepKey="outOfStockStatus">
+            <argument name="stockStatus" value="Out of Stock"/>
+        </actionGroup>
+        <actionGroup ref="SaveProductFormActionGroup" after="outOfStockStatus"  stepKey="saveGiftProduct1"/>
+        <actionGroup ref="CliIndexerReindexActionGroup" after="saveGiftProduct1" stepKey="runMagentoCronIndex3">
+            <argument name="indices" value=""/>
+        </actionGroup>
+        <!-- Should not  see giftcard products in category -->
+        <dontSee userInput="$createGiftProduct.name$" selector="{{StorefrontCategoryMainSection.productsList}}" after="dontSeeAddToCartBtn1" stepKey="dontSeeGiftProductInCategory"/>
+        <actionGroup ref="StorefrontOpenProductPageActionGroup" after="dontSeeGiftProductInCategory" stepKey="openGiftProductPage">
+            <argument name="productUrl" value="$createGiftProduct.custom_attributes[url_key]$"/>
+        </actionGroup>
+        <dontSeeElement selector="{{StorefrontProductActionSection.addToCart}}" after="openGiftProductPage" stepKey="dontSeeAddToCartBtn2"/>
+    </test>
+</tests>

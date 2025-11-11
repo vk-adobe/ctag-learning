@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminExpandCustomizableOptionSectionInStagingSlideOutPageActionGroup">
+        <annotations>
+            <description>Expands customizable option section in staging slideOut Page.</description>
+        </annotations>
+        <!-- scroll to customizable options and expand it -->
+        <scrollTo selector="{{AdminStagingSlideOutSection.customizableOptions}}" stepKey="scrollToCustomizableOptions"/>
+        <conditionalClick selector="{{AdminStagingSlideOutSection.customizableOptions}}" dependentSelector="{{AdminStagingSlideOutSection.checkIfCustomizableOptionsTabOpen}}" visible="true" stepKey="clickIfContentTabCloses"/>
+        <waitForPageLoad stepKey="waitAfterAddOption"/>
+    </actionGroup>
+</actionGroups>
+

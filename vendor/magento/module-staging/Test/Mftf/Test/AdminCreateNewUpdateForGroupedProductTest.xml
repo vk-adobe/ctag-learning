@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateNewUpdateForGroupedProductTest">
+        <annotations>
+            <features value="GroupedProductStaging"/>
+            <stories value="Create scheduled Grouped product updates"/>
+            <title value="Admin Create New Update for Grouped Product"/>
+            <description value="Admin Create New Update for Grouped Product (create, delete child products)"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4696"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <createData entity="ApiSimpleProduct" stepKey="createProductOne">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <createData entity="ApiSimpleProduct" stepKey="createProductTwo">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <createData entity="ApiSimpleProduct" stepKey="createProductThree">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <!-- Create Grouped product -->
+            <createData entity="ApiGroupedProduct" stepKey="createGroupedProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+        </before>
+        <after>
+            <deleteData createDataKey="createProductOne" stepKey="deleteProductOne"/>
+            <deleteData createDataKey="createProductTwo" stepKey="deleteProductTwo"/>
+            <deleteData createDataKey="createProductThree" stepKey="deleteProductThree"/>
+            <deleteData createDataKey="createGroupedProduct" stepKey="deleteGroupProduct"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- open created grouped product and create a schedule update -->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openGroupedProduct">
+            <argument name="productId" value="$createGroupedProduct.id$"/>
+        </actionGroup>
+        <generateDate date="+2 minutes" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+        <actionGroup ref="CreateScheduleUpdateForProductActionGroup" stepKey="clickOnCreateNewScheduledUpdateButton">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+        </actionGroup>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.addProductsToGroup}}" stepKey="waitForAddProductsToGroup"/>
+        <click selector="{{AdminStagingSlideOutSection.addProductsToGroup}}" stepKey="clickAddProductsToGroup"/>
+        <waitForElementVisible selector="{{AdminAddProductsToGroupPanelSection.filters}}" stepKey="waitForGroupedProductModal"/>
+        <actionGroup ref="FilterProductGridBySku2ActionGroup" stepKey="filterGroupedProducts">
+            <argument name="sku" value="api-simple-product"/>
+        </actionGroup>
+        <checkOption selector="{{AdminAddProductsToGroupPanelSection.nThCheckbox('0')}}" stepKey="checkFilterResult1"/>
+        <checkOption selector="{{AdminAddProductsToGroupPanelSection.nThCheckbox('1')}}" stepKey="checkFilterResult2"/>
+        <checkOption selector="{{AdminAddProductsToGroupPanelSection.nThCheckbox('2')}}" stepKey="checkFilterResult3"/>
+        <waitForElementClickable selector="{{AdminAddProductsToGroupPanelSection.addSelectedProducts}}" stepKey="waitForAddSelectedGroupProducts"/>
+        <click selector="{{AdminAddProductsToGroupPanelSection.addSelectedProducts}}" stepKey="clickAddSelectedGroupProducts"/>
+        <!-- Save First Staging Update -->
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveFirstScheduleUpdateForProduct">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <!-- Wait for schedule to apply. -->
+        <wait time="120" stepKey="waitForUpdateStart"/>
+        <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronToApplyStagingUpdate"/>
+        <!-- Go to product storefront page to see the change applied-->
+        <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductPage">
+            <argument name="product" value="$createGroupedProduct$"/>
+        </actionGroup>
+        <waitForElementVisible selector="{{StorefrontProductInfoMainSection.groupedProductOptions('$$createProductOne.name$$')}}" stepKey="seeSimpleProduct1"/>
+        <waitForElementVisible selector="{{StorefrontProductInfoMainSection.groupedProductOptions('$$createProductTwo.name$$')}}" stepKey="seeSimpleProduct2"/>
+        <waitForElementVisible selector="{{StorefrontProductInfoMainSection.groupedProductOptions('$$createProductThree.name$$')}}" stepKey="seeSimpleProduct3"/>
+        <!-- open created grouped product and create again new schedule update -->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openProductForEdit">
+            <argument name="productId" value="$createGroupedProduct.id$"/>
+        </actionGroup>
+        <generateDate date="+2 minutes" format="m/j/Y g:i A" stepKey="againGenerateStartDate"/>
+        <actionGroup ref="CreateScheduleUpdateForProductActionGroup" stepKey="createScheduleUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$againGenerateStartDate}"/>
+        </actionGroup>
+        <scrollTo selector="{{AdminAddProductsToGroupPanelSection.removeProduct('$$createProductTwo.name$$')}}" stepKey="scrollToRemoveElement"/>
+        <waitForElementClickable selector="{{AdminAddProductsToGroupPanelSection.removeProduct('$$createProductTwo.name$$')}}" stepKey="waitForRemoveElementToBeClickable"/>
+        <click selector="{{AdminAddProductsToGroupPanelSection.removeProduct('$$createProductTwo.name$$')}}" stepKey="removeProductTwo"/>
+        <!-- Save First Staging Update -->
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveSecondScheduleUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <!-- Wait for schedule to apply. -->
+        <wait time="120" stepKey="againWaitForUpdateStart"/>
+        <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwiceToApplyStagingUpdate"/>
+        <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openGroupedProductPage">
+            <argument name="product" value="$createGroupedProduct$"/>
+        </actionGroup>
+        <waitForElementVisible selector="{{StorefrontProductInfoMainSection.groupedProductOptions('$$createProductOne.name$$')}}" stepKey="assertProduct1"/>
+        <waitForElementNotVisible selector="{{StorefrontProductInfoMainSection.groupedProductOptions('$$createProductTwo.name$$')}}" stepKey="assertProduct2NotAvailable"/>
+        <waitForElementVisible selector="{{StorefrontProductInfoMainSection.groupedProductOptions('$$createProductThree.name$$')}}" stepKey="assertProduct3"/>
+    </test>
+</tests>

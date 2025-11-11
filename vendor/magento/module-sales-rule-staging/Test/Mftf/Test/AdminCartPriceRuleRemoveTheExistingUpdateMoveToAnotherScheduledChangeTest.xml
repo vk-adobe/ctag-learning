@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCartPriceRuleRemoveTheExistingUpdateMoveToAnotherScheduledChangeTest">
+        <annotations>
+            <features value="StagingAndPreview"/>
+            <stories value="Cart Price Rule remove the existing Update and Move to another scheduled change dose not work"/>
+            <title value="Cart Price Rule remove the existing Update and Move to another scheduled change dose not work"/>
+            <description value="Cart Price Rule remove the existing Update and Move to another scheduled change will not work as selection in disabled"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-11904"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!-- Create simple product -->
+            <createData entity="SimpleProduct2" stepKey="createProduct">
+                <field key="price">10.00</field>
+            </createData>
+            <!-- Login as admin -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <!-- Delete simple product -->
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <!-- Admin log out -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <!-- Create a cart price rule -->
+        <actionGroup ref="AdminCreateCartPriceRuleActionGroup" stepKey="createCartPriceRule">
+            <argument name="ruleName" value="TestCartPriceRule"/>
+        </actionGroup>
+
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="amOnCartPriceList"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRule">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+
+        <!-- Search Cart Price Rule and go to edit Cart Price Rule -->
+        <actionGroup ref="AdminOpenCartPriceRulesPageActionGroup" stepKey="amOnCartPriceListSecond" after="saveScheduleSecond"/>
+        <actionGroup ref="AdminFilterCartPriceRuleActionGroup" stepKey="filterCartPriceRuleSecond">
+            <argument name="ruleName" value="TestCartPriceRule.name"/>
+        </actionGroup>
+
+        <!-- Move to another update -->
+        <actionGroup ref="MoveToAnotherUpdateWithDisabledSelectButtonActionGroup" stepKey="moveToAnotherUpdate">
+            <argument name="fromStaging" value="TemporaryUpdate"/>
+            <argument name="toStaging" value="UpdateWithDatePlusTwoDays"/>
+            <argument name="slideOutHeadingTitle" value="Remove Cart Price Rule from Update"/>
+        </actionGroup>
+    </test>
+</tests>

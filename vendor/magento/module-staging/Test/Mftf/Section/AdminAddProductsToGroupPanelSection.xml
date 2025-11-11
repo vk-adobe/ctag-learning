@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Page/etc/SectionObject.xsd">
+    <section name="AdminAddProductsToGroupPanelSection">
+        <element name="addSelectedProducts" type="button" selector="aside.modal-slide.catalogstaging_update_form_catalogstaging_update_form_grouped_staging_grouped_products_modal._show button.action-primary" timeout="30"/>
+        <element name="filters" type="button" selector=".catalogstaging_update_form_catalogstaging_update_form_grouped_staging_grouped_products_modal_staging_grouped_product_listing [data-action='grid-filter-expand']" timeout="30"/>
+        <element name="applyFilters" type="button" selector="//div[@class='catalogstaging_update_form_catalogstaging_update_form_grouped_staging_grouped_products_modal_staging_grouped_product_listing']//span[text()='Apply Filters']" timeout="30"/>
+        <element name="nThCheckbox" type="input" selector=".catalogstaging_update_form_catalogstaging_update_form_grouped_staging_grouped_products_modal_staging_grouped_product_listing tr[data-repeat-index='{{rowValue}}'] .admin__control-checkbox" parameterized="true"/>
+        <element name="skuFilter" type="input" selector=".catalogstaging_update_form_catalogstaging_update_form_grouped_staging_grouped_products_modal_staging_grouped_product_listing input.admin__control-text[name='sku']"/>
+        <element name="clearFilters" type="button" selector=".catalogstaging_update_form_catalogstaging_update_form_grouped_staging_grouped_products_modal_staging_grouped_product_listing [data-action='grid-filter-reset']" timeout="30"/>
+        <element name="removeProduct" type="input" selector="//aside//div//span[text()='{{productName}}']/ancestor::tr//following-sibling::td//button//span[text()='Remove']" parameterized="true"/>
+    </section>
+</sections>

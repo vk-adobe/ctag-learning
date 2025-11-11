@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/************************************************************************
+ *
+ * ADOBE CONFIDENTIAL
+ * ___________________
+ *
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ * ************************************************************************
+ */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="RestrictedAdminCategorySortProductsAvailableTest" extends="RestrictedAdminCategoryAddProductButtonAvailableTest">
+        <annotations>
+            <stories value="Restrict Website Categories"/>
+            <features value="AdminGws"/>
+            <title value="Add Product Sort Is Available for Restricted Admin on Category Page"/>
+            <description value="Add Product Sort Is Available for Restricted Admin on Category Page"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-11022"/>
+            <useCaseId value="ACP2E-2708"/>
+            <group value="catalog"/>
+            <group value="cloud"/>
+        </annotations>
+
+        <before>
+            <createData entity="SimpleProduct" stepKey="createSimpleProduct2" before="createSimpleProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <actionGroup ref="SearchForProductOnBackendActionGroup" stepKey="searchForProductOnAdmin2" after="processProductWebsites">
+                <argument name="product" value="$$createSimpleProduct2$$"/>
+            </actionGroup>
+            <actionGroup ref="AdminProcessProductWebsitesActionGroup" stepKey="processProductWebsites2" after="searchForProductOnAdmin2">
+                <argument name="website" value="customWebsite"/>
+                <argument name="websiteToUnassign" value="_defaultWebsite"/>
+                <argument name="product" value="$$createSimpleProduct2$$"/>
+            </actionGroup>
+        </before>
+
+        <after>
+            <deleteData createDataKey="createSimpleProduct2" stepKey="deleteSimpleProduct2" after="deleteSimpleProduct"/>
+        </after>
+
+        <remove keyForRemoval="addProductToCategory"/>
+
+        <!-- Assert current positions of products before changing order -->
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="seeProduct1FirstInitial" before="closeProductsInCategorySection">
+            <argument name="position" value="1"/>
+            <argument name="productName" value="$$createSimpleProduct.name$$"/>
+        </actionGroup>
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="seeProduct2FirstInitial" after="seeProduct1FirstInitial">
+            <argument name="position" value="2"/>
+            <argument name="productName" value="$$createSimpleProduct2.name$$"/>
+        </actionGroup>
+        <!--Move product 2 to first position-->
+        <actionGroup ref="AdminMoveProductUpInCategoryProductsGridActionGroup" stepKey="moveProduct2Upper" after="seeProduct2FirstInitial">
+            <argument name="productPosition" value="2"/>
+        </actionGroup>
+        <!-- Assert current positions of products after changing order -->
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="seeProduct2FirstAfterManualSort" after="moveProduct2Upper">
+            <argument name="position" value="1"/>
+            <argument name="productName" value="$$createSimpleProduct2.name$$"/>
+        </actionGroup>
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="seeProduct1SecondAfterManualSort" after="seeProduct2FirstAfterManualSort">
+            <argument name="position" value="2"/>
+            <argument name="productName" value="$$createSimpleProduct.name$$"/>
+        </actionGroup>
+    </test>
+</tests>

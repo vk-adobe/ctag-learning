@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2025 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminChangeScopeOnCategoryAndProductUpdatePagesTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Staging updates"/>
+            <title value="Admin can change scope on category and product update pages"/>
+            <description value="Admin can change scope on category and product update pages to set different values on each storeview"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4704"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!--Create Category-->
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <createData entity="SimpleProduct" stepKey="simpleProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!-- Create Custom Website -->
+            <actionGroup ref="AdminCreateWebsiteActionGroup" stepKey="createCustomWebsite">
+                <argument name="newWebsiteName" value="{{customWebsite.name}}"/>
+                <argument name="websiteCode" value="{{customWebsite.code}}"/>
+            </actionGroup>
+            <!-- Create Custom Store -->
+            <actionGroup ref="AdminCreateNewStoreGroupActionGroup" stepKey="createStore">
+                <argument name="website" value="{{customWebsite.name}}"/>
+                <argument name="storeGroupName" value="{{customStoreGroup.name}}"/>
+                <argument name="storeGroupCode" value="{{customStoreGroup.code}}"/>
+            </actionGroup>
+            <!-- Create Custom Store View -->
+            <actionGroup ref="AdminCreateStoreViewActionGroup" stepKey="createCustomStoreView">
+                <argument name="StoreGroup" value="customStoreGroup"/>
+                <argument name="customStore" value="storeViewData"/>
+            </actionGroup>
+            <actionGroup ref="CliIndexerReindexActionGroup" stepKey="reindex">
+                <argument name="indices" value=""/>
+            </actionGroup>
+            <!--Go to created category page-->
+            <actionGroup ref="GoToAdminCategoryPageByIdActionGroup" stepKey="goToAdminCategoryPage">
+                <argument name="id" value="$$createCategory.id$$"/>
+            </actionGroup>
+            <actionGroup ref="AdminSwitchStoreViewActionGroup" stepKey="AdminSwitchCustomStoreView">
+                <argument name="storeView" value="storeViewData.name"/>
+            </actionGroup>
+            <!-- Update Category Name For Created Store View -->
+            <actionGroup ref="AdminChangeCategoryNameOnStoreViewLevelActionGroup" stepKey="changeCategoryNameForEnStoreView">
+                <argument name="categoryName" value="Testing Category"/>
+            </actionGroup>
+            <actionGroup ref="AdminSaveCategoryActionGroup" stepKey="saveCategory"/>
+            <actionGroup ref="AssertAdminCategorySaveSuccessMessageActionGroup" stepKey="assertSuccessMessage"/>
+            <!-- Open product page and assign product to custom website -->
+            <actionGroup ref="FilterAndSelectProductActionGroup" stepKey="openAdminProductPage">
+                <argument name="productSku" value="$simpleProduct.sku$$"/>
+            </actionGroup>
+            <actionGroup ref="AdminAssignProductInWebsiteActionGroup" stepKey="assignProductToCustomWebsite">
+                <argument name="website" value="{{customWebsite.name}}"/>
+            </actionGroup>
+            <actionGroup ref="SaveProductFormActionGroup" stepKey="saveProductAfterWebsiteAssignment"/>
+            <!-- Assert product is assigned to Custom website -->
+            <actionGroup ref="AssertProductIsAssignedToWebsiteActionGroup" stepKey="seeCustomWebsiteIsChecked">
+                <argument name="website" value="{{customWebsite.name}}"/>
+            </actionGroup>
+            <!--- Open Product Page Again-->
+            <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openProductPage">
+                <argument name="productId" value="$simpleProduct.id$"/>
+            </actionGroup>
+            <actionGroup ref="AdminSwitchStoreViewActionGroup" stepKey="switchToNewStoreView">
+                <argument name="storeView" value="storeViewData.name"/>
+            </actionGroup>
+            <!--Edit product name as per new store view scope-->
+            <actionGroup ref="AdminChangeProductNameAsPerStoreViewScopeActionGroup" stepKey="editProductName">
+                <argument name="productName" value="NewProductName"/>
+            </actionGroup>
+            <!--Save edited product name-->
+            <actionGroup ref="SaveProductFormActionGroup" stepKey="saveProduct"/>
+        </before>
+        <after>
+            <!-- Delete Created Data -->
+            <deleteData createDataKey="simpleProduct" stepKey="deleteProduct"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <actionGroup ref="AdminDeleteWebsiteActionGroup" stepKey="deleteWebsite">
+                <argument name="websiteName" value="{{customWebsite.name}}"/>
+            </actionGroup>
+            <actionGroup ref="StagingDashboardClearFiltersActionGroup" stepKey="clearStagingFilters"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- Open Category Page -->
+        <actionGroup ref="GoToAdminCategoryPageByIdActionGroup" stepKey="goToAdminCategoryPageAgain">
+            <argument name="id" value="$$createCategory.id$$"/>
+        </actionGroup>
+        <seeInField selector="{{AdminCategoryBasicFieldSection.CategoryNameInput}}" userInput="$$createCategory.name$$" stepKey="assertCategoryNameForDefaultScope"/>
+        <!-- Select Custom Store View -->
+        <actionGroup ref="AdminSwitchStoreViewActionGroup" stepKey="AdminSwitchCustomStoreViewForCategory">
+            <argument name="storeView" value="storeViewData.name"/>
+        </actionGroup>
+        <seeInField selector="{{AdminCategoryBasicFieldSection.CategoryNameInput}}" userInput="Testing Category" stepKey="assertCategoryNameForCustomScope"/>
+        <!-- Click Schedule New Update On Category Page -->
+        <conditionalClick selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" dependentSelector="{{AdminStagingSlideOutSection.updateName}}" visible="false" stepKey="clickNewUpdate"/>
+        <waitForPageLoad stepKey="waitForLoading"/>
+        <seeInField selector="{{AdminCategoryBasicFieldSection.CategoryNameInput}}" userInput="Testing Category" stepKey="assertCategoryNameOnUpdatePage"/>
+        <!-- Select Default Store View -->
+        <actionGroup ref="AdminSwitchStoreViewVerifyTextInModalActionGroup" stepKey="switchToCustomStoreForCategory">
+            <argument name="storeView" value="_defaultStore.name"/>
+        </actionGroup>
+        <seeInField selector="{{AdminCategoryBasicFieldSection.CategoryNameInput}}" userInput="$$createCategory.name$$" stepKey="assertCategoryNameOnUpdatePageAfterScopeChange"/>
+        <!--- Open Product Page -->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openAgainProduct">
+            <argument name="productId" value="$simpleProduct.id$"/>
+        </actionGroup>
+        <seeInField selector="{{AdminProductFormSection.productName}}" userInput="$$simpleProduct.name$$" stepKey="assertProductNameInDefaultScope"/>
+        <actionGroup ref="AdminSwitchStoreViewActionGroup" stepKey="AdminSwitchCustomStoreViewForProduct">
+            <argument name="storeView" value="storeViewData.name"/>
+        </actionGroup>
+        <seeInField selector="{{AdminProductFormSection.productName}}" userInput="NewProductName" stepKey="assertProductNameInCustomScope"/>
+        <!-- Click Schedule New Update On Product Page -->
+        <conditionalClick selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" dependentSelector="{{AdminStagingSlideOutSection.updateName}}" visible="false" stepKey="clickNewUpdateForProduct"/>
+        <waitForPageLoad stepKey="waitForLoadingSchedulePage"/>
+        <!-- Select Default Store View -->
+        <actionGroup ref="AdminSwitchStoreViewVerifyTextInModalActionGroup" stepKey="switchToCustomStoreForProduct">
+            <argument name="storeView" value="_defaultStore.name"/>
+        </actionGroup>
+        <seeInField selector="{{AdminProductFormSection.productName}}" userInput="$$simpleProduct.name$$" stepKey="assertProductNameOnUpdatePage"/>
+    </test>
+</tests>

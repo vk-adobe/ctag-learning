@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="AdminEnvironmentGridMassActionDeleteSystemReportTest">
+    <annotations>
+      <features value="SystemReports"/>
+      <stories value="Generate system Reports Grid mass action delete Via Backend"/>
+      <title value="Admin create system reports Grid mass action delete verify"/>
+      <description value="Admin create system report and verify Grid mass action delete info"/>
+      <severity value="MAJOR"/>
+      <testCaseId value="AC-4641"/>
+      <group value="report"/>
+    </annotations>
+    <before>
+      <actionGroup ref="AdminLoginActionGroup" stepKey="LoginAsAdmin"/>
+    </before>
+    <after>
+      <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+    </after>
+    <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage"/>
+    <actionGroup ref="AdminCreateSystemReportActionGroup" stepKey="adminCreateEnvironmentReportInSystemReport">
+      <argument name="groupField" value="Environment"/>
+    </actionGroup>
+    <actionGroup ref="AdminVerifyCreatedReportPresentInSystemReportGridActionGroup" stepKey="adminVerifyCreatedReportIsPresentInsideTheSystemReportGrid">
+      <argument name="reportNameInGrid" value="Environment"/>
+    </actionGroup>
+    <actionGroup ref="AdminSelectDeleteReportActionGroup" stepKey="adminSelectDeleteReportInTheSystemReportGrid">
+      <argument name="reportGroup" value="Environment"/>
+    </actionGroup>
+    <!--Click On cancel button-->
+    <waitForElementVisible selector="{{SystemReportSection.cancel}}" stepKey="waitForCancelSystemReports"/>
+    <click selector="{{SystemReportSection.cancel}}" stepKey="clickCancel"/>
+    <!--Click On Delete button Again-->
+    <actionGroup ref="AdminSelectDeleteReportActionGroup" stepKey="adminSelectDeleteReportInTheSystemReportGridAgain">
+      <argument name="reportGroup" value="Environment"/>
+    </actionGroup>
+    <!-- Click On OK button-->
+    <waitForElementVisible selector="{{SystemReportSection.ok}}" stepKey="waitForOkSystemReports"/>
+    <click selector="{{SystemReportSection.ok}}" stepKey="clickOk"/>
+    <!--Verify Success Message-->
+    <waitForText userInput="The system report has been deleted" stepKey="successMessageIsDisplayed"/>
+  </test>
+</tests>

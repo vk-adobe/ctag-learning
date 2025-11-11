@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminSelectCustomizableOptionTypeInStagingSlideOutPageActionGroup">
+        <annotations>
+            <description>Select Customizable Option Type In Staging SlideOut Page.</description>
+        </annotations>
+        <arguments>
+            <argument name="optionType" type="string" defaultValue="Checkbox"/>
+        </arguments>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.optionTypeDropDown}}" stepKey="waitForOptionTypeDropDownToBeClickable"/>
+        <click selector="{{AdminStagingSlideOutSection.optionTypeDropDown}}" stepKey="clickOptionType"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.optionType(optionType)}}" stepKey="waitForOptionTypeCheckBoxToBeClickable"/>
+        <click selector="{{AdminStagingSlideOutSection.optionType(optionType)}}" stepKey="selectOptionType"/>
+    </actionGroup>
+</actionGroups>
+

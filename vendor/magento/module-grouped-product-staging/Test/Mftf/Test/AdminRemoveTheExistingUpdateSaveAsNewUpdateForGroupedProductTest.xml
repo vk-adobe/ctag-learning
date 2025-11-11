@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminRemoveTheExistingUpdateSaveAsNewUpdateForGroupedProductTest">
+        <annotations>
+            <features value="GroupedProductStaging"/>
+            <stories value="Save as a new Update for Grouped product with Update"/>
+            <title value="Save as a new Update for Grouped product with Update"/>
+            <description value="Save as a new Update for Grouped product with Update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4439"/>
+            <group value="groupedProductStaging"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <createData entity="ApiProductWithDescription" stepKey="createSimpleProduct"/>
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <createData entity="ApiGroupedProduct2" stepKey="createGroupedProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <createData entity="OneSimpleProductLink" stepKey="addProductOne">
+                <requiredEntity createDataKey="createGroupedProduct"/>
+                <requiredEntity createDataKey="createSimpleProduct"/>
+            </createData>
+        </before>
+        <after>
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteSimpleProduct"/>
+            <deleteData createDataKey="createGroupedProduct" stepKey="deleteGroupedProduct"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Open created Grouped product edit page on admin-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToGroupedProductEditPage">
+            <argument name="productId" value="$createGroupedProduct.id$"/>
+        </actionGroup>
+        <!-- Create permanent Update for grouped product -->
+        <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="PermanentUpdateStaging"/>
+        </actionGroup>
+        <!-- Save the update details and verify update is saved -->
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveFirstScheduleUpdateForProduct">
+            <argument name="staging" value="PermanentUpdateStaging"/>
+        </actionGroup>
+        <!--Open created Grouped product edit page on admin-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToGroupedProductEditPageAgain">
+            <argument name="productId" value="$createGroupedProduct.id$"/>
+        </actionGroup>
+        <!--Edit the update >> Remove the existing Update >> Save as New Update -->
+        <actionGroup ref="SaveAsANewTemporaryUpdateActionGroup" stepKey="saveNewUpdateFromRemoveCategoryUpdate">
+            <argument name="fromStaging" value="PermanentUpdateStaging"/>
+            <argument name="stage" value="UpdateWithDatePlusTwoDays"/>
+            <argument name="slideOutHeadingTitle" value="Remove Product from Update"/>
+        </actionGroup>
+        <!-- Verify Schedule Update -->
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(UpdateWithDatePlusTwoDays.updateName)}}" userInput="{{UpdateWithDatePlusTwoDays.updateName}}" stepKey="seeUpdateName"/>
+        <waitForText selector="{{AdminScheduledChangesSection.scheduleDetails(UpdateWithDatePlusTwoDays.updateDescription)}}" userInput="{{UpdateWithDatePlusTwoDays.updateDescription}}" stepKey="seeUpdateDescription"/>
+    </test>
+</tests>
+

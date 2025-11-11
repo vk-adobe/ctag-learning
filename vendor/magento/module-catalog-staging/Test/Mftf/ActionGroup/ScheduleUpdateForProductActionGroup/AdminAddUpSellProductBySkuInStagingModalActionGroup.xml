@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminAddUpSellProductBySkuInStagingModalActionGroup">
+        <annotations>
+            <description>Adds the provided Product SKU as a UpSell Product in the Staging Update modal.</description>
+        </annotations>
+        <arguments>
+            <argument name="sku" type="string" defaultValue="{{_defaultProduct.sku}}"/>
+        </arguments>
+
+        <scrollTo selector="{{AdminCatalogStagingSlideOutSection.relatedDropdown}}" stepKey="scrollToRelatedProductsSection"/>
+        <conditionalClick selector="{{AdminCatalogStagingSlideOutSection.relatedDropdown}}" dependentSelector="{{AdminCatalogStagingSlideOutSection.addUpSellProducts}}" visible="false" stepKey="openUpSellProductsDropDown"/>
+        <waitForElementClickable selector="{{AdminCatalogStagingSlideOutSection.addUpSellProducts}}" stepKey="waitToClickAddUpSellProductsButton"/>
+        <click selector="{{AdminCatalogStagingSlideOutSection.addUpSellProducts}}" stepKey="clickAddUpSellProductsButton"/>
+<!--        <conditionalClick selector="{{AdminProductGridFilterSection.clearFilters}}" dependentSelector="{{AdminProductGridFilterSection.clearFilters}}" visible="true" stepKey="clickClearFilters"/>-->
+        <waitForElementClickable selector="{{AdminProductGridFilterSection.upSellFilters}}" stepKey="waitToOpenProductFilters"/>
+        <click selector="{{AdminProductGridFilterSection.upSellFilters}}" stepKey="openProductFilters"/>
+        <waitForElementVisible selector="{{AdminAddUpSellProductsModalSection.stagingModal}} {{AdminProductGridFilterSection.skuFilter}}" stepKey="waitToFillProductSkuFilter"/>
+        <fillField selector="{{AdminAddUpSellProductsModalSection.stagingModal}} {{AdminProductGridFilterSection.skuFilter}}" userInput="{{sku}}" stepKey="fillProductSkuFilter"/>
+        <waitForElementClickable selector="{{AdminAddUpSellProductsModalSection.stagingModal}} {{AdminProductGridFilterSection.applyFilters}}" stepKey="waitToclickApplyFilters"/>
+        <click selector="{{AdminAddUpSellProductsModalSection.stagingModal}} {{AdminProductGridFilterSection.applyFilters}}" stepKey="clickApplyFilters"/>
+        <waitForElementNotVisible selector="{{AdminProductGridSection.loadingMask}}" stepKey="waitForFilteredGridLoad"/>
+        <waitForElementClickable selector="{{AdminAddUpSellProductsModalSection.stagingModal}}{{AdminProductModalSlideGridSection.productGridXRowYColumnButton('1', '1')}}" stepKey="waitToSelectProduct"/>
+        <click selector="{{AdminAddUpSellProductsModalSection.stagingModal}}{{AdminProductModalSlideGridSection.productGridXRowYColumnButton('1', '1')}}" stepKey="selectProduct"/>
+        <waitForElementClickable selector="{{AdminAddRelatedProductsModalSection.AddUpSellProductsButton}}" stepKey="waitToAddSelectedUpsellProduct"/>
+        <click selector="{{AdminAddRelatedProductsModalSection.AddUpSellProductsButton}}" stepKey="addSelectedUpsellProduct"/>
+        <waitForElementNotVisible selector="{{AdminAddUpSellProductsModalSection.stagingModal}}" stepKey="waitForModalDisappear"/>
+    </actionGroup>
+</actionGroups>

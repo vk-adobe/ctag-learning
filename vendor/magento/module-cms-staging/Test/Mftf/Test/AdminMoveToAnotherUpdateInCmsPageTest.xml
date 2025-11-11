@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminMoveToAnotherUpdateInCmsPageTest">
+        <annotations>
+            <stories value="CMS Pages"/>
+            <features value="CmsStaging"/>
+            <title value="[Staging] Move CMS page update to another Update"/>
+            <description value="Admin can move to another update amd assert the updated data in storefront"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-3843"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!-- Login to Magento backend -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="login"/>
+            <!-- Create CMS Page -->
+            <createData entity="_duplicatedCMSPage" stepKey="createCmsPage0"/>
+            <createData entity="_defaultCmsPage" stepKey="createCmsPage"/>
+        </before>
+        <after>
+            <deleteData createDataKey="createCmsPage0" stepKey="deleteCmsPage0"/>
+            <deleteData createDataKey="createCmsPage" stepKey="deleteCmsPage"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Open CMS page on admin-->
+        <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openEditCMSPage">
+            <argument name="page_id" value="$createCmsPage0.id$"/>
+        </actionGroup>
+        <generateDate date="+2 minutes" format="m/d/Y g:i A" stepKey="generateStartDate"/>
+        <actionGroup ref="FillScheduleUpdateRemovePriceActionGroup" stepKey="createStagingUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+        </actionGroup>
+        <actionGroup ref="SaveCmsPageActionGroup" stepKey="saveNewPage"/>
+        <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openAgainEditPage">
+            <argument name="page_id" value="$createCmsPage0.id$"/>
+        </actionGroup>
+        <click selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" stepKey="clickButtonScheduleNewUpdate"/>
+        <generateDate date="+5 minutes" format="m/d/Y g:i A" stepKey="generateStartDate1"/>
+        <actionGroup ref="FillScheduleUpdateRemovePriceActionGroup" stepKey="createStagingUpdate1">
+            <argument name="staging" value="S18UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate1}"/>
+        </actionGroup>
+        <!-- Save the update details -->
+        <actionGroup ref="SaveCmsPageActionGroup" stepKey="saveNewPage1"/>
+        <!--Open another CMS page on admin-->
+        <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openEditPage">
+            <argument name="page_id" value="$createCmsPage.id$"/>
+        </actionGroup>
+        <click selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" stepKey="clickBtnScheduleNewUpdate"/>
+        <!--Assign existing update to CMS page-->
+        <actionGroup ref="AdminAssignExistingUpdateToCategoryActionGroup" stepKey="assignToScheduleUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <actionGroup ref="AdminUpdateCMSPageContentActionGroup" stepKey="updateCMSPageContent">
+            <argument name="contentHeading" value="Welcome To CMS Page"/>
+        </actionGroup>
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+        <!-- Verify updated details in disabled mode -->
+        <click selector="{{AdminScheduledChangesSection.scheduleViewEdit(S5UpdateNameStaging.updateName)}}" stepKey="clickScheduleViewEditLink"/>
+        <assertElementContainsAttribute stepKey="seeUpdateNameIsDisabled">
+            <expectedResult selector="{{AdminStagingSlideOutSection.updateName}}" attribute="disabled" type="string"></expectedResult>
+        </assertElementContainsAttribute>
+        <assertElementContainsAttribute stepKey="seeUpdateDescriptionIsDisabled">
+            <expectedResult selector="{{AdminStagingSlideOutSection.updateDescription}}" attribute="disabled" type="string"></expectedResult>
+        </assertElementContainsAttribute>
+        <assertElementContainsAttribute stepKey="seeStartDateIsDisabled">
+            <expectedResult selector="{{AdminStagingSlideOutSection.startDate}}" attribute="disabled" type="string"></expectedResult>
+        </assertElementContainsAttribute>
+        <assertElementContainsAttribute stepKey="seeEndDateIsDisabled">
+            <expectedResult selector="{{AdminStagingSlideOutSection.endDate}}" attribute="disabled" type="string"></expectedResult>
+        </assertElementContainsAttribute>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.removeFromUpdate}}" stepKey="waitToClickRemoveUpdate"/>
+        <click selector="{{AdminStagingSlideOutSection.removeFromUpdate}}" stepKey="clickRemoveFromUpdate"/>
+        <!--Edit and add schedule to another update-->
+        <actionGroup ref="AdminAssertStagingUpdatesInCmsPageActionGroup" stepKey="moveToAnotherUpdateAgain">
+            <argument name="fromStaging" value="S5UpdateNameStaging"/>
+            <argument name="toStaging" value="S18UpdateNameStaging"/>
+        </actionGroup>
+        <!--Open staging dashboard page-->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="goToDashboard">
+            <argument name="update" value="S18UpdateNameStaging"/>
+        </actionGroup>
+        <!--Open Again staging dashboard page-->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="goBackToDashboard">
+            <argument name="update" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <waitForElementClickable selector="{{AdminMainActionsSection.save}}" stepKey="waitForSaveStagingUpdate" />
+        <click selector="{{AdminMainActionsSection.save}}" stepKey="saveStagingUpdate"/>
+        <actionGroup ref="CliCacheCleanActionGroup" stepKey="cleanCache">
+            <argument name="tags" value=""/>
+        </actionGroup>
+        <!-- Go to store front and Verify Old Data and New Updated Data -->
+        <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="openHomepage"/>
+        <amOnPage url="$createCmsPage.identifier$" stepKey="amOnPageTestPage"/>
+        <waitForText userInput="{{_defaultCmsPage.content_heading}}" stepKey="seeContentHeading"/>
+        <wait stepKey="waitBeforeIndexerStaging1" time="300"/>
+        <magentoCron groups="staging" stepKey="runCronStaging"/>
+        <magentoCron groups="staging" stepKey="runAgainCronStaging"/>
+        <actionGroup ref="ReloadPageActionGroup" stepKey="refreshPage"/>
+        <waitForText userInput="Welcome To CMS Page" stepKey="seeAssertTextInMainContentHeading"/>
+    </test>
+</tests>

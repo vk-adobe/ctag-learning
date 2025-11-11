@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminChangeProductSKUPriceTaxClassWeightVisibilityComUsingStagingUpdateTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Staging updates"/>
+            <title value="Admin change product attribute values using staging update"/>
+            <description value="Admin Change product SKU, Price, Tax Class, Weight, Visibility, CoM using Staging Update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-3992"/>
+        </annotations>
+        <before>
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <!-- Create simple product -->
+            <createData entity="ApiSimplePrice10Qty10" stepKey="createSimpleProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <!-- Login to Admin page -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!-- open created product and change Tax, weight, visibility and COM -->
+            <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openProductForEdit">
+                <argument name="productId" value="$createSimpleProduct.id$"/>
+            </actionGroup>
+            <actionGroup ref="AdminUpdateAttributeValuesOnProductDetailsPageActionGroup" stepKey="updateAttributeValues"/>
+            <actionGroup ref="AdminProductFormSaveActionGroup" stepKey="clickOnSaveButton"/>
+            <!-- Make Tax Class, Weight, Country of Manufacture product attributes visible on Storefront -->
+            <actionGroup ref="OpenProductAttributeFromSearchResultInGridActionGroup" stepKey="openProductAttributeFromSearchResultInGrid">
+                <argument name="productAttributeCode" value="tax_class_id"/>
+            </actionGroup>
+            <actionGroup ref="AdminSelectValueForVisibleOnStorefrontActionGroup" stepKey="selectYesForTaxAttribute"/>
+            <actionGroup ref="SaveProductAttributeActionGroup" stepKey="saveTaxAttribute"/>
+            <!--Weight Attribute -->
+            <actionGroup ref="OpenProductAttributeFromSearchResultInGridActionGroup" stepKey="openAttributeFromSearchResultInGrid">
+                <argument name="productAttributeCode" value="weight"/>
+            </actionGroup>
+            <actionGroup ref="AdminSelectValueForVisibleOnStorefrontActionGroup" stepKey="selectYesForWeightAttribute"/>
+            <actionGroup ref="SaveProductAttributeActionGroup" stepKey="saveWeightAttribute"/>
+            <!--country of manufacture Attribute -->
+            <actionGroup ref="OpenProductAttributeFromSearchResultInGridActionGroup" stepKey="openCOMAttributeFromSearchResultInGrid">
+                <argument name="productAttributeCode" value="country_of_manufacture"/>
+            </actionGroup>
+            <actionGroup ref="AdminSelectValueForVisibleOnStorefrontActionGroup" stepKey="selectYesForCOMAttribute"/>
+            <actionGroup ref="SaveProductAttributeActionGroup" stepKey="saveCOMAttribute"/>
+        </before>
+        <after>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteProduct"/>
+            <!-- revert configs -->
+            <actionGroup ref="OpenProductAttributeFromSearchResultInGridActionGroup" stepKey="openTaxProductAttributeFromSearchResultInGridForTax">
+                <argument name="productAttributeCode" value="tax_class_id"/>
+            </actionGroup>
+            <actionGroup ref="AdminSelectValueForVisibleOnStorefrontActionGroup" stepKey="selectNoForTaxAttribute">
+                <argument name="catalogPagesValue" value="No"/>
+            </actionGroup>
+            <actionGroup ref="SaveProductAttributeActionGroup" stepKey="againSaveTaxAttribute"/>
+            <actionGroup ref="OpenProductAttributeFromSearchResultInGridActionGroup" stepKey="openWeightProductAttributeFromSearchResultInGrid">
+                <argument name="productAttributeCode" value="weight"/>
+            </actionGroup>
+            <actionGroup ref="AdminSelectValueForVisibleOnStorefrontActionGroup" stepKey="selectNoForWeightAttribute">
+                <argument name="catalogPagesValue" value="No"/>
+            </actionGroup>
+            <actionGroup ref="SaveProductAttributeActionGroup" stepKey="againSaveWeightAttribute"/>
+            <actionGroup ref="OpenProductAttributeFromSearchResultInGridActionGroup" stepKey="openCOMProductAttributeFromSearchResultInGrid">
+                <argument name="productAttributeCode" value="country_of_manufacture"/>
+            </actionGroup>
+            <actionGroup ref="AdminSelectValueForVisibleOnStorefrontActionGroup" stepKey="selectNoForCOMAttribute">
+                <argument name="catalogPagesValue" value="No"/>
+            </actionGroup>
+            <actionGroup ref="SaveProductAttributeActionGroup" stepKey="againSaveCOMAttribute"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- Verify product is not visible on storefront -->
+        <actionGroup ref="AssertStorefrontProductAbsentOnCategoryPageActionGroup" stepKey="doNotSeeProductOnCategoryPage">
+            <argument name="categoryUrlKey" value="$$createCategory.name$$"/>
+            <argument name="productName" value="$$createSimpleProduct.name$$"/>
+        </actionGroup>
+        <!-- Open product on storefront -->
+        <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductPage">
+            <argument name="product" value="$createSimpleProduct$"/>
+        </actionGroup>
+        <waitForText selector="{{StorefrontProductPageSection.attributeTypes('Tax Class')}}" userInput="None" stepKey="assertTaxAttribute"/>
+        <waitForText selector="{{StorefrontProductPageSection.attributeTypes('Weight')}}" userInput="1.000000" stepKey="assertWeightAttribute"/>
+        <waitForText selector="{{StorefrontProductPageSection.attributeTypes('Country of Manufacture')}}" userInput="Afghanistan" stepKey="assertCountryOfManufactureAttribute"/>
+        <!--Open product page on admin-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="openProductEditPage">
+            <argument name="productId" value="$$createSimpleProduct.id$$"/>
+        </actionGroup>
+        <waitForPageLoad stepKey="waitForProductPageLoad"/>
+        <generateDate date="+3 minutes" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+10 minutes" format="m/j/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="CreateScheduleUpdateForProductActionGroup" stepKey="clickOnCreateNewScheduledUpdateButton">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+        <actionGroup ref="AdminUpdateAttributeValuesOnStagingUpdatePageActionGroup" stepKey="updateValuesOnSlideOutPage"/>
+        <!-- Save First Staging Update -->
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveFirstScheduleUpdateForProduct">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <!--Click Edit/View for created update-->
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.viewEdit}}" stepKey="waitForElementViewEditVisible"/>
+        <click selector="{{AdminStagingSlideOutSection.viewEdit}}" stepKey="clickViewEdit"/>
+        <waitForPageLoad stepKey="waitForViewAndEditSlideOut"/>
+        <actionGroup ref="AdminAssertUpdatedAttributeValuesOnStagingSlideOutPageActionGroup" stepKey="assertAttributeValues"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.activeCloseButton}}" stepKey="waitForActiveCloseButtonToVisible"/>
+        <click selector="{{AdminStagingSlideOutSection.activeCloseButton}}" stepKey="closeView"/>
+        <!--Click preview button from modal-->
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.preview}}" stepKey="waitForPreviewButtonToVisible"/>
+        <click selector="{{AdminStagingSlideOutSection.preview}}" stepKey="clickPreviewLink"/>
+        <waitForPageLoad stepKey="waitForNewTabPageLoad"/>
+        <switchToNextTab stepKey="switchToNextTab"/>
+        <!-- Set focus on preview iframe -->
+        <executeJS function="document.querySelector('[data-role=\'preview-iframe\']').id = 'preview-iframe'" stepKey="setStagedPreviewFrameId"/>
+        <switchToIFrame userInput="preview-iframe" stepKey="switchToPreviewFrame"/>
+        <actionGroup ref="StorefrontAssertProductAndAttributeValuesOnProductPageActionGroup" stepKey="assertValuesOnStorefrontStagingPage"/>
+        <wait time="180" stepKey="waitToStartStagingUpdate"/>
+        <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwiceToApplyStagingUpdate"/>
+        <!--Open category A page-->
+        <actionGroup ref="StorefrontGoToCategoryPageActionGroup" stepKey="openCategoryAPage">
+            <argument name="categoryName" value="$$createCategory.name$$"/>
+        </actionGroup>
+        <!--Assert product C name, price and add to cart button on category A page-->
+        <actionGroup ref="AssertStorefrontCategorySimpleProductShownActionGroup" stepKey="assertProductDetailsOnCategoryPage">
+            <argument name="productName" value="simple-product-UPDATED"/>
+            <argument name="productPrice" value="5.50"/>
+        </actionGroup>
+        <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductPageOnStorefront">
+            <argument name="product" value="$createSimpleProduct$"/>
+        </actionGroup>
+        <actionGroup ref="StorefrontAssertProductAndAttributeValuesOnProductPageActionGroup" stepKey="assertValuesOnStorefrontAfterScheduledUpdateActive"/>
+    </test>
+</tests>

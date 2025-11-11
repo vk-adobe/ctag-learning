@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminDeleteScheduledUpdateForGroupedProductTest">
+        <annotations>
+            <features value="GroupedProductStaging"/>
+            <stories value="Admin manages staging update"/>
+            <title value="Admin deletes Schedule update for Grouped product"/>
+            <description value="Admin deletes Schedule update for Grouped product with no end date from the Product Page"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4245"/>
+            <group value="GroupedProductStaging"/>
+        </annotations>
+        <before>
+            <!-- Login to Admin panel -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!--Create two simple products-->
+            <createData entity="ApiProductWithDescription" stepKey="createSimpleProductOne">
+            </createData>
+            <createData entity="ApiProductWithDescription" stepKey="createSimpleProductTwo">
+            </createData>
+            <!-- Create grouped product with two simple products -->
+            <createData entity="ApiGroupedProduct" stepKey="createGroupedProduct"/>
+            <createData entity="OneSimpleProductLink" stepKey="addFirstProductToLink">
+                <requiredEntity createDataKey="createGroupedProduct"/>
+                <requiredEntity createDataKey="createSimpleProductOne"/>
+            </createData>
+            <updateData entity="OneMoreSimpleProductLink" createDataKey="addFirstProductToLink" stepKey="addSecondProductToLink">
+                <requiredEntity createDataKey="createGroupedProduct"/>
+                <requiredEntity createDataKey="createSimpleProductTwo"/>
+            </updateData>
+            <!-- Open product page on admin panel-->
+            <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="visitAdminProductPageForGroupedProduct">
+                <argument name="productId" value="$$createGroupedProduct.id$$"/>
+            </actionGroup>
+            <!-- Create the staging update -->
+            <generateDate date="+1 day" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+            <actionGroup ref="CreateScheduleUpdateForProductActionGroup" stepKey="scheduleNewUpdate">
+                <argument name="staging" value="S5UpdateNameStaging"/>
+                <argument name="timeStart" value="{$generateStartDate}"/>
+            </actionGroup>
+            <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveProductScheduleUpdate">
+                <argument name="staging" value="S5UpdateNameStaging"/>
+            </actionGroup>
+        </before>
+        <after>
+            <!-- Delete created data -->
+            <deleteData createDataKey="createSimpleProductOne" stepKey="deleteSimpleProductOne"/>
+            <deleteData createDataKey="createSimpleProductTwo" stepKey="deleteSimpleProductTwo"/>
+            <deleteData createDataKey="createGroupedProduct" stepKey="deleteGroupedProduct"/>
+            <actionGroup ref="StagingDashboardClearFiltersActionGroup" stepKey="clearStagingFilters"/>
+            <actionGroup ref="AdminClearFiltersActionGroup" stepKey="clearProductFilters"/>
+            <!-- Logout from Admin Panel -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdmin"/>
+        </after>
+        <waitForText userInput="Scheduled Changes" stepKey="assertScheduleUpdateBlockPresent"/>
+        <waitForElementVisible selector="{{AdminScheduledChangesSection.viewEditLink}}" stepKey="assertViewEditLink"/>
+        <waitForElementVisible selector="{{AdminScheduledChangesSection.previewLink}}" stepKey="assertPreviewLink"/>
+        <!-- Delete the created staging update -->
+        <actionGroup ref="DeleteTheUpdateActionGroup" stepKey="deleteUpdate">
+            <argument name="fromStaging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <magentoCLI command="cron:run" arguments="--group staging" stepKey="cronRun"/>
+        <magentoCLI command="cron:run" arguments="--group staging" stepKey="cronRunTwice"/>
+        <actionGroup ref="StagingDashboardDontSeeUpdateActionGroup" stepKey="searchAndDontSeeStagingUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+    </test>
+</tests>

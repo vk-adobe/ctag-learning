@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="urn:magento:mftf:Page/etc/SectionObject.xsd">
+    <section name="AdminUpdateCMSPageSection">
+        <element name="updatePageDropdowns" type="button" selector="(//div[contains(@class, 'modal-content')]//strong[contains(@class, 'admin__collapsible-title')])[{{number}}]" parameterized="true"/>
+        <element name="updateInputField" type="input" selector=".modal-content input[name={{fieldName}}]" parameterized="true"/>
+        <element name="updateLayoutDropdown" type="select" selector=".modal-content select[name='page_layout']"/>
+
+    </section>
+</sections>

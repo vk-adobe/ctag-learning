@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminVerifyGeneralInfoActionGroup">
+        <annotations>
+            <description>Admin verify general information columns is present in the created system report</description>
+        </annotations>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('general')}}" userInput="Magento Version" stepKey="systemReportContainsMagentoVersion"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('general')}}" userInput="Data Count" stepKey="systemReportContainsDataCount"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('general')}}" userInput="Cache Status" stepKey="systemReportContainsCacheStatus"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('general')}}" userInput="Index Status" stepKey="systemReportContainsIndexStatus"/>
+    </actionGroup>
+</actionGroups>

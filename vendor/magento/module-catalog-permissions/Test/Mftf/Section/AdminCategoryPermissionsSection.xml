@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Page/etc/SectionObject.xsd">
+    <section name="AdminCategoryPermissionsSection">
+        <element name="sectionHeader" type="button" selector="[data-index='category_permissions']" timeout="30"/>
+        <element name="newPermissionButton" type="button" selector="[data-index='category_permissions'] [data-action='add_new_row']" timeout="30"/>
+        <element name="selectWebsite" type="select" selector="[data-index='category_permissions'] .data-row:nth-last-child({{row}}) [data-index='website_id'] select" parameterized="true"/>
+        <element name="selectCustomerGroup" type="select" selector="[data-index='category_permissions'] .data-row:nth-last-child({{row}}) [data-index='customer_group_id'] select" parameterized="true"/>
+        <element name="grantCatalogCategoryView" type="radio" selector="[data-index='category_permissions'] .data-row:nth-last-child({{row}}) input[id*='grant_catalog_category_view_{{permission}}']" parameterized="true"/>
+        <element name="grantCatalogProductPrice" type="radio" selector="[data-index='category_permissions'] .data-row:nth-last-child({{row}}) input[id*='grant_catalog_product_price_{{permission}}']" parameterized="true"/>
+        <element name="grantCheckoutItems" type="radio" selector="[data-index='category_permissions'] .data-row:nth-last-child({{row}}) input[id*='grant_checkout_items_{{permission}}']" parameterized="true"/>
+        <element name="customerGroupAdvancedSelect" type="select" selector="[data-index='category_permissions'] .data-row:nth-last-child({{row}}) [data-index='customer_group_id'] [data-role='advanced-select']" parameterized="true"/>
+        <element name="customerGroupAdvancedSelectFilter" type="input" selector="[data-index='category_permissions'] .data-row:nth-last-child({{row}}) [data-index='customer_group_id'] .action-menu .admin__action-multiselect-search" parameterized="true"/>
+        <element name="customerGroupAdvancedSelectOption" type="text" selector="//*[contains(@data-index,'category_permissions')]//*[contains(@class,'data-row')][position()=last()-{{row}}+1]//*[contains(@data-index,'customer_group_id')]//label/span[text()='{{option}}']" parameterized="true"/>
+        <element name="selectedCatalogCategoryViewByPosition" type="radio" selector="[data-index='category_permissions'] .data-row:nth-child({{position}}) input[id*='grant_catalog_category_view_{{permission}}']" parameterized="true"/>
+        <element name="selectedCatalogProductPriceByPosition" type="radio" selector="[data-index='category_permissions'] .data-row:nth-child({{position}}) input[id*='grant_catalog_product_price_{{permission}}']" parameterized="true"/>
+        <element name="selectedCheckoutItemsByPosition" type="radio" selector="[data-index='category_permissions'] .data-row:nth-child({{position}}) input[id*='grant_checkout_items_{{permission}}']" parameterized="true"/>
+        <element name="selectedCustomerGroupByPosition" type="text" selector="[data-index='category_permissions'] .data-row:nth-child({{position}}) [data-index='customer_group_id'] [data-role='advanced-select'] [data-role='selected-option']" parameterized="true"/>
+        <element name="permissions" type="text" selector="[data-index='category_permissions'] tbody > tr.data-row"/>
+    </section>
+</sections>

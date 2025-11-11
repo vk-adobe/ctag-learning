@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminUpdateCMSPageDesignActionGroup">
+        <arguments>
+            <argument name="designSettings" defaultValue="simpleBlankDesignTwoColumnsLeft"/>
+        </arguments>
+        <waitForElementClickable selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('4')}}" time="30" stepKey="waitForDesignField"/>
+        <click selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('4')}}" stepKey="clickDesignDropdown"/>
+        <waitForElementVisible selector="{{AdminUpdateCMSPageSection.updateLayoutDropdown}}" stepKey="waitForLayoutDropdown"/>
+        <selectOption selector="{{AdminUpdateCMSPageSection.updateLayoutDropdown}}" userInput="{{designSettings.page_layout}}" stepKey="setLayout"/>
+        <waitForElementClickable selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('4')}}" time="30" stepKey="waitForDesignFieldText"/>
+        <click selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('4')}}" stepKey="clickDesignDropdownToClose"/>
+
+    </actionGroup>
+</actionGroups>

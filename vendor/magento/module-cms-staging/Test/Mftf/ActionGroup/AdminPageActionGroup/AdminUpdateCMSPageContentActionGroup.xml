@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminUpdateCMSPageContentActionGroup">
+        <arguments>
+            <argument name="contentHeading" type="string"/>
+        </arguments>
+        <waitForElementClickable selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('1')}}" stepKey="waitForContentField"/>
+        <click selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('1')}}" stepKey="clickContentDropdown"/>
+        <waitForElementClickable selector="{{AdminUpdateCMSPageSection.updateInputField('content_heading')}}" stepKey="waitForContentHeadingField"/>
+        <fillField selector="{{AdminUpdateCMSPageSection.updateInputField('content_heading')}}" userInput="{{contentHeading}}" stepKey="updateCMSPageContent"/>
+        <waitForElementClickable selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('1')}}" stepKey="waitForContentFieldText"/>
+        <click selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('1')}}" stepKey="clickContentDropdownToClose"/>
+    </actionGroup>
+</actionGroups>

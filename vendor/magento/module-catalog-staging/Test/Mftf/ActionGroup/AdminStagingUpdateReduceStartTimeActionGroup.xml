@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminStagingUpdateReduceStartTimeActionGroup" extends="CreateEntityNameStagingActionGroup">
+        <remove keyForRemoval="generateDate"/>
+        <generateDate date="+2 min" format="m/d/Y g:i A" stepKey="generateDate" after="conditionalWait"/>
+    </actionGroup>
+</actionGroups>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/************************************************************************
+ *
+ * ADOBE CONFIDENTIAL
+ * ___________________
+ *
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ * ************************************************************************
+ */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AssertAdminCategoryPermissionsSeePermissionActionGroup">
+        <annotations>
+            <description>Assert Category Permission for given customer group at given position</description>
+        </annotations>
+        <arguments>
+            <argument name="position" type="string" defaultValue="1"/>
+            <argument name="customerGroup" type="string" defaultValue="NOT LOGGED IN"/>
+            <argument name="browsingCategoryPermission" type="string" defaultValue="default"/>
+            <argument name="displayProductPricesPermission" type="string" defaultValue="default"/>
+            <argument name="addToCartPermission" type="string" defaultValue="default"/>
+        </arguments>
+        <grabTextFrom selector="{{AdminCategoryPermissionsSection.selectedCustomerGroupByPosition(position)}}" stepKey="getSelectedCustomerGroup"/>
+        <assertEquals stepKey="assertCustomerGroup">
+            <actualResult type="variable">getSelectedCustomerGroup</actualResult>
+            <expectedResult type="string">{{customerGroup}}</expectedResult>
+        </assertEquals>
+        <seeCheckboxIsChecked selector="{{AdminCategoryPermissionsSection.selectedCatalogCategoryViewByPosition(position, browsingCategoryPermission)}}" stepKey="assertBrowsingCategoryPermission"/>
+        <seeCheckboxIsChecked selector="{{AdminCategoryPermissionsSection.selectedCatalogProductPriceByPosition(position, displayProductPricesPermission)}}" stepKey="assertDisplayProductPricesPermission"/>
+        <seeCheckboxIsChecked selector="{{AdminCategoryPermissionsSection.selectedCheckoutItemsByPosition(position, addToCartPermission)}}" stepKey="assertAddToCartPermission"/>
+    </actionGroup>
+</actionGroups>

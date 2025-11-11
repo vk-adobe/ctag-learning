@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminClickPreviewAndVerifyNewTabIsOpenedActionGroup">
+        <annotations>
+            <description>Admin click preview button and verify preview is opened in new tab</description>
+        </annotations>
+        <comment userInput="Click preview" stepKey="openPreviewTab"/>
+        <waitForElementClickable selector="{{ScheduleUpdateSection.preview}}" stepKey="waitForPreviewButtonToBeClickable"/>
+        <click selector="{{ScheduleUpdateSection.preview}}" stepKey="clickPreview"/>
+        <waitForPageLoad time="30" stepKey="waitForNewTabPageLoad"/>
+        <switchToNextTab stepKey="switchToNextTab"/>
+        <comment userInput="Check that preview version is opened in the new tab" stepKey="checkPreviewUrlInNewTab"/>
+        <seeInCurrentUrl url="{{AdminStagingPreviewPage.url}}" stepKey="seePreviewUrlInNewTab"/>
+        <comment userInput="Assert page content" stepKey="assertPageContent"/>
+         </actionGroup>
+</actionGroups>

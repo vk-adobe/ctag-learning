@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="AdminOnepageCheckoutWithCartPriceRuleTest">
+    <annotations>
+      <stories value="Onepage Checkout with Cart Price Rule"/>
+      <title value="Onepage checkout with cart price rule having total item condition and percent product price discount"/>
+      <description value="Place order through onepage Checkout with boundary value of total item quantity having percent product price discount in cart price rule"/>
+      <testCaseId value="AC-5443"/>
+      <severity value="CRITICAL"/>
+      <features value="Inventory/MSI"/>
+    </annotations>
+    <before>
+      <!--Login as Admin-->
+      <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+      <!--Create Simple Product-->
+      <createData entity="SimpleProduct2" stepKey="createSimpleProduct">
+        <field key="price">100</field>
+        <field key="qty">100</field>
+      </createData>
+      <!--Set Enable Inventory Check On Cart Load = No-->
+      <magentoCLI command="config:set {{DisableInventoryCheckOnCartLoad.path}} {{DisableInventoryCheckOnCartLoad.value}}" stepKey="disableCartLoad"/>
+      <!--Create Cart Price Rule-->
+      <actionGroup ref="AdminCreateCartPriceRuleWithConditionActionGroup" stepKey="createCartPriceRuleWithCondition">
+        <argument name="ruleName" value="CatPriceRule"/>
+        <argument name="conditionSelectDropdown" value="Total Items Quantity"/>
+        <argument name="ruleFieldByIndex" value="2"/>
+      </actionGroup>
+      <!-- Cache Flush-->
+      <actionGroup ref="CliCacheFlushActionGroup" stepKey="flushConfigCache">
+        <argument name="tags" value="config full_page"/>
+      </actionGroup>
+    </before>
+    <after>
+      <!--Set Enable Inventory Check On Cart Load = Yes-->
+      <magentoCLI command="config:set {{EnableInventoryCheckOnCartLoad.path}} {{EnableInventoryCheckOnCartLoad.value}}" stepKey="enableCartLoad"/>
+      <!--Delete Simple Product-->
+      <deleteData createDataKey="createSimpleProduct" stepKey="deleteSimpleProduct"/>
+      <!--Delete Cart Price Rule-->
+      <actionGroup ref="DeleteCartPriceRuleByName" stepKey="deleteSalesRule">
+        <argument name="ruleName" value="{{CatPriceRule.name}}"/>
+      </actionGroup>
+      <!--Logout as Admin-->
+      <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdmin"/>
+    </after>
+    <!--Open product on storefront & add to cart with quantity 1-->
+    <amOnPage url="{{StorefrontProductPage.url($$createSimpleProduct.custom_attributes[url_key]$$)}}" stepKey="openProductPage"/>
+    <actionGroup ref="StorefrontAddProductToCartActionGroup" stepKey="addProductToCart">
+      <argument name="product" value="$$createSimpleProduct$$"/>
+      <argument name="productCount" value="1"/>
+    </actionGroup>
+    <!--Open shopping cart & assert discount not applied-->
+    <actionGroup ref="StorefrontCartPageOpenActionGroup" stepKey="openShoppingCartPage"/>
+    <waitForElementNotVisible selector="{{CheckoutCartSummarySection.discountAmount}}" time="30" stepKey="waitForElementForDiscountNotVisible"/>
+    <!--Update product quantity to 2 & assert discount amount-->
+    <fillField selector="{{CheckoutCartProductSection.qty($$createSimpleProduct.sku$$)}}" userInput="2" stepKey="updateProductQty"/>
+    <waitForElementClickable selector="{{CheckoutCartProductSection.updateShoppingCartButton}}" stepKey="waitToClickUpdateShoppingCart"/>
+    <click selector="{{CheckoutCartProductSection.updateShoppingCartButton}}" stepKey="clickUpdateShoppingCart"/>
+    <waitForText selector="{{CheckoutCartSummarySection.discountAmount}}" userInput="-$20.00" stepKey="assertDiscountIsApplied"/>
+    <!--Proceed to checkout-->
+    <actionGroup ref="StorefrontClickProceedToCheckoutActionGroup" stepKey="goToCheckout"/>
+    <!--Enter shipping details & select Flat Rate shipping method-->
+    <actionGroup ref="StorefrontShipmentFormFlatRateShippingActionGroup" stepKey="fillShipmentForm"/>
+    <actionGroup ref="CheckoutSelectCheckMoneyOrderPaymentActionGroup" stepKey="selectPaymentMethodAsCheckMoneyOrder"/>
+    <!--Place Order & grab Order ID-->
+    <actionGroup ref="CheckoutPlaceOrderActionGroup" stepKey="customerPlaceOrder">
+      <argument name="orderNumberMessage" value="CONST.successGuestCheckoutOrderNumberMessage"/>
+      <argument name="emailYouMessage" value="CONST.successCheckoutEmailYouMessage"/>
+    </actionGroup>
+    <grabTextFrom selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="grabOrderNumber"/>
+    <!--Open created order in admin-->
+    <actionGroup ref="AdminOrdersPageOpenActionGroup" stepKey="onOrdersPage"/>
+    <actionGroup ref="SearchAdminDataGridByKeywordActionGroup" stepKey="searchOrder">
+      <argument name="keyword" value="$grabOrderNumber"/>
+    </actionGroup>
+    <actionGroup ref="AdminOrderGridClickFirstRowActionGroup" stepKey="clickOrderRow"/>
+    <!--Assert order quantity & discount amount-->
+    <actionGroup ref="AdminAssertOrderItemsQtyAndDiscountActionGroup" stepKey="assertOrderQtyAndDiscount">
+      <argument name="orderQty" value="Ordered 2"/>
+      <argument name="orderDiscount" value="$20.00"/>
+    </actionGroup>
+  </test>
+</tests>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCannotCreateGiftCardProductWithNegativeAmountTest">
+        <annotations>
+            <features value="GiftCard"/>
+            <stories value="GiftCard"/>
+            <title value="Admin cannot create GiftCard product with negative amount"/>
+            <description value="Admin cannot create GiftCard product with negative amount"/>
+            <severity value="MINOR"/>
+            <testCaseId value="AC-7312"/>
+            <group value="GiftCard"/>
+        </annotations>
+
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="logIn"/>
+        </before>
+        <after>
+            <!-- Delete product -->
+            <actionGroup ref="DeleteProductBySkuActionGroup" stepKey="deleteGiftCard">
+                <argument name="sku" value="{{VirtualGiftCard.sku}}"/>
+            </actionGroup>
+            <actionGroup ref="ResetAdminDataGridToDefaultViewActionGroup" stepKey="clearFilters"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logOut"/>
+        </after>
+        <!-- Create new gift card product -->
+        <actionGroup ref="GoToSpecifiedCreateProductPageActionGroup" stepKey="createGiftCardProduct">
+            <argument name="productType" value="giftcard"/>
+        </actionGroup>
+        <!-- Fill gift card product values -->
+        <actionGroup ref="AdminFillGiftCardProductFieldsActionGroup" stepKey="fillGiftCardProductFields">
+            <argument name="product" value="VirtualGiftCard"/>
+        </actionGroup>
+        <!-- Add negative amount to gift card product -->
+        <actionGroup ref="addGiftCardAmount" stepKey="addNegativeAmount">
+            <argument name="giftCardAmount" value="GiftCard.negativeAmount[0]"/>
+        </actionGroup>
+        <click selector="body" stepKey="clickBodyToFixFocus"/>
+        <waitForElementVisible selector="{{AdminProductFormSection.negativeDiscountAmountError}}" stepKey="waitForErrorMessage"/>
+        <!-- Assert negative amount error  -->
+        <waitForText selector="{{AdminProductFormSection.negativeDiscountAmountError}}" userInput="Please enter a number greater than 0, without comma in this field." stepKey="verifyTextThatWeCannotCreateProductWithNegativeAmount"/>
+        <!-- Assert negative amount error while saving -->
+        <scrollToTopOfPage stepKey="scrollTopPageProduct"/>
+        <waitForElementClickable selector="{{AdminProductFormActionSection.saveButton}}" stepKey="waitForSaveProductButton"/>
+        <click selector="{{AdminProductFormActionSection.saveButton}}" stepKey="clickSaveProduct"/>
+        <waitForText selector="{{AdminProductFormSection.negativeDiscountAmountError}}" userInput="Please enter a number greater than 0, without comma in this field." stepKey="verifyTextThatWeCannotCreateProductWithNegativeAmountAgain"/>
+        <!-- Add positive amount to gift card product -->
+        <scrollTo selector="{{AdminProductFormSection.addCardAmount}}" x="0" y="-100" stepKey="scrollToAddAmount"/>
+        <waitForElementVisible selector="{{AdminProductFormSection.negativeDiscountAmountError}}" stepKey="waitForErrorMessageAgain"/>
+        <fillField selector="{{AdminProductFormSection.lastCardAmountInput}}" userInput="100" stepKey="fillGiftCardAmount"/>
+        <!-- Save gift card product -->
+        <actionGroup ref="SaveProductFormActionGroup" stepKey="saveProduct"/>
+    </test>
+</tests>

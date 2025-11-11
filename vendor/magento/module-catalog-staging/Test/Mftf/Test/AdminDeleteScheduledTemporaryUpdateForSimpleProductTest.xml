@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminDeleteScheduledTemporaryUpdateForSimpleProductTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Delete scheduled temporary Update for Simple product"/>
+            <title value="Delete scheduled temporary Update for Simple product"/>
+            <description value="Delete scheduled temporary Update for Simple product"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-5354"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!-- Log in Admin -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <createData entity="SimpleSubCategory" stepKey="createCategory"/>
+            <createData entity="SimpleProduct" stepKey="createProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+
+            <!-- Go to the edit page of the product that we just created -->
+            <amOnPage url="{{AdminProductEditPage.url($$createProduct.id$$)}}" stepKey="visitAdminProductPage"/>
+            <waitForPageLoad stepKey="waitForProductPageLoad"/>
+
+            <!--Create the staging update-->
+            <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+                <argument name="stage" value="TemporaryUpdate"/>
+            </actionGroup>
+
+            <!-- Save the update details -->
+            <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+
+            <actionGroup ref="CliIndexerReindexActionGroup" stepKey="runCronReindex">
+                <argument name="indices" value="catalog_category_product catalog_product_category catalogsearch_fulltext"/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <amOnPage url="{{AdminStagingDashboardPage.url}}" stepKey="amOnStagingDashboardPage"/>
+            <waitForPageLoad stepKey="waitForPageLoad"/>
+            <actionGroup ref="ClearFiltersAdminDataGridActionGroup" stepKey="clearProductFilters"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+
+        <amOnPage url="{{AdminProductEditPage.url($$createProduct.id$$)}}" stepKey="goToAdminProductEditPage"/>
+
+        <!--Delete the created product update-->
+        <actionGroup ref="DeleteTheUpdateActionGroup" stepKey="DeleteTheUpdateActionGroup">
+            <argument name="fromStaging" value="TemporaryUpdate"/>
+        </actionGroup>
+
+        <!-- Open Staging Update to edit from Staging Update Dashboard  -->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="openStagingUpdateToEdit">
+            <argument name="update" value="TemporaryUpdate"/>
+        </actionGroup>
+
+        <!-- Wait for schedule to apply. -->
+        <wait time="120" stepKey="waitForUpdateStart"/>
+
+        <!--Open the product -->
+        <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductFromCategory">
+            <argument name="category" value="$createCategory$"/>
+            <argument name="product" value="$createProduct$"/>
+        </actionGroup>
+
+        <!--Assert product name-->
+        <actionGroup ref="AssertStorefrontProductInfoMainProductNameActionGroup" stepKey="seeProductName">
+            <argument name="value" value="{{SimpleProduct.name}}"/>
+        </actionGroup>
+
+        <!-- Wait for schedule to end. -->
+        <wait time="120" stepKey="waitForUpdateToEnd"/>
+
+        <!--Open the product -->
+        <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductFromCategoryAfterUpdateEnd">
+            <argument name="category" value="$createCategory$"/>
+            <argument name="product" value="$createProduct$"/>
+        </actionGroup>
+
+        <!--Assert product name-->
+        <actionGroup ref="AssertStorefrontProductInfoMainProductNameActionGroup" stepKey="seeProductNameAfterUpdateEnd">
+            <argument name="value" value="{{SimpleProduct.name}}"/>
+        </actionGroup>
+    </test>
+</tests>

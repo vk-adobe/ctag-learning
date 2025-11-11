@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminProductRollBackAfterUpdateEndTest">
+        <annotations>
+            <features value="CatalogStaging"/>
+            <stories value="Scheduled Update Roll Back"/>
+            <title value="Product Update Rollback is applied correctly"/>
+            <description value="Verify that temporary update creates entity rollback correctly after the end of update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4684"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!-- disable wysiwyg editor -->
+            <magentoCLI stepKey="disableWYSIWYG" command="config:set cms/wysiwyg/enabled disabled"/>
+            <!-- admin login -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="login"/>
+            <!--Create product-->
+            <actionGroup ref="AdminOpenProductIndexPageActionGroup" stepKey="navigateToProductIndex"/>
+            <actionGroup ref="ResetProductGridToDefaultViewActionGroup" stepKey="resetProductGridColumnsInitial"/>
+            <actionGroup ref="GoToCreateProductPageActionGroup" stepKey="goToCreateSimpleProduct">
+                <argument name="product" value="SimpleProduct"/>
+            </actionGroup>
+            <actionGroup ref="FillMainProductFormNoWeightActionGroup" stepKey="fillSimpleProductMain">
+                <argument name="product" value="SimpleProduct"/>
+            </actionGroup>
+            <actionGroup ref="AdminOpenContentSectionOnProductPageActionGroup" stepKey="openDescriptionDropDown"/>
+            <!--add description -->
+            <actionGroup ref="AdminFillInProductShortDescriptionActionGroup" stepKey="fillShortDescription">
+                <argument name="shortDescription" value="Simple 51329 Description"/>
+            </actionGroup>
+            <!--Add custom field option  -->
+            <actionGroup ref="AdminAddProductCustomOptionActionGroup" stepKey="addProductCustomFieldOption">
+                <argument name="customOptionTitle" value="Option1"/>
+                <argument name="customOptionType" value="Field"/>
+            </actionGroup>
+            <!-- Add custom option drop down -->
+            <actionGroup ref="AdminCreateCustomDropDownOptionsActionGroup" stepKey="createSecondCustomOption">
+                <argument name="customOptionName" value="Option2"/>
+                <argument name="firstOption" value="ProductOptionValueDropdown1"/>
+                <argument name="secondOption" value="ProductOptionValueDropdown2"/>
+            </actionGroup>
+            <!-- save product -->
+            <actionGroup ref="SaveProductFormActionGroup" stepKey="clickSaveButton"/>
+        </before>
+        <after>
+            <!-- delete product -->
+            <actionGroup ref="DeleteProductBySkuActionGroup" stepKey="deleteProduct">
+                <argument name="sku" value="{{SimpleProduct.sku}}"/>
+            </actionGroup>
+            <actionGroup ref="ResetAdminDataGridToDefaultViewActionGroup" stepKey="clearFilters"/>
+            <!-- enable wysiwyg editor -->
+            <magentoCLI stepKey="disableWYSIWYG" command="config:set cms/wysiwyg/enabled enabled"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- create a schedule update for a simple product-->
+        <generateDate date="+2 minutes" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+5 minutes" format="m/j/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="CreateScheduleUpdateForProductActionGroup" stepKey="clickOnCreateNewScheduledUpdateButton">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+        <fillField selector="{{AdminStagingSlideOutSection.name}}" userInput="Simple 51329 UPDATED" stepKey="fillSecondName"/>
+        <fillField selector="{{AdminStagingSlideOutSection.priceInStagingPage}}" userInput="10" stepKey="fillProductPrice"/>
+        <pressKey parameterArray="[\Facebook\WebDriver\WebDriverKeys::TAB]" selector="{{AdminStagingSlideOutSection.priceInStagingPage}}" stepKey="pressTabOnNonPrice"/>
+        <!-- add description in product schedule update-->
+        <actionGroup ref="AdminProductUpdateFillWysiwygFieldByName" stepKey="fillNewProductShortDescriptionForUpdate">
+            <argument name="fieldName" value="short_description"/>
+            <argument name="content" value="Simple 51329 Description UPDATED"/>
+        </actionGroup>
+        <!-- add video in product schedule update  -->
+        <actionGroup ref="AdminExpandProductImageVedioTabInStagingActionGroup" stepKey="openImageTab"/>
+        <actionGroup ref="AdminAddVedioInScheduleUpdateActionGroup" stepKey="AddVedio">
+            <argument name="video" value="VimeoProductVideo"/>
+        </actionGroup>
+        <!-- add image in product schedule update -->
+        <actionGroup ref="AdminProductScheduledUpdateAddImageActionGroup" stepKey="addSecondImageToScheduledUpdate">
+            <argument name="image" value="AdobeThumbImage"/>
+        </actionGroup>
+        <!-- open customisable option tab in staging -->
+        <actionGroup ref="AdminExpandCustomizableOptionSectionInStagingSlideOutPageActionGroup" stepKey="expandCustomizableSection"/>
+        <!--Remove custom option 2 -->
+        <actionGroup ref="AdminRemoveCustomOptionInStagingSlideOutPageActionGroup" stepKey="removeOption2">
+            <argument name="optionName" value="Option2"/>
+        </actionGroup>
+        <!-- create new checkbox option -->
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.addOption}}" stepKey="waitForAddOptionToBeClickable"/>
+        <click selector="{{AdminStagingSlideOutSection.addOption}}" stepKey="clickAddOption"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.optionTitle}}" stepKey="waitForOptionTitleFieldToBeVisible"/>
+        <fillField selector="{{AdminStagingSlideOutSection.optionTitle}}" userInput="Option 3 ADDED" stepKey="fillOption3Title"/>
+        <!-- select checkbox type -->
+        <actionGroup ref="AdminSelectCustomizableOptionTypeInStagingSlideOutPageActionGroup" stepKey="selectCheckboxType"/>
+        <!-- create first value in option 3 -->
+        <actionGroup ref="AdminAddCustomOptionValueInStagingSlideOutPageActionGroup" stepKey="addFirstValueInOption3">
+            <argument name="optionName" value="Option 3 ADDED"/>
+        </actionGroup>
+        <!-- fill first value details in option 3-->
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.firstValueTitle}}" stepKey="waitForValue1TitleFieldInOption3"/>
+        <fillField selector="{{AdminStagingSlideOutSection.firstValueTitle}}" userInput="Title1" stepKey="fillValue1TitleInOption3"/>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.firstValuePrice}}" stepKey="waitForValue1PriceFieldInOption3"/>
+        <fillField selector="{{AdminStagingSlideOutSection.firstValuePrice}}" userInput="1" stepKey="fillValue1PriceInOption3"/>
+        <!-- update field option -->
+        <fillField selector="{{AdminStagingSlideOutSection.option1Title}}" userInput="Option 1 UPDATED" stepKey="updateOption"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.option1TypeDropDown}}" stepKey="waitForOptionTypeDropDownToBeClickable1"/>
+        <click selector="{{AdminStagingSlideOutSection.option1TypeDropDown}}" stepKey="clickOptionType1"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.option1Type('Area')}}" stepKey="waitForOptionTypeCheckBoxToBeClickable1"/>
+        <click selector="{{AdminStagingSlideOutSection.option1Type('Area')}}" stepKey="selectOptionType1"/>
+        <click selector="{{AdminStagingSlideOutSection.save}}" stepKey="clickSaveSecond"/>
+        <!-- wait for schedule to start -->
+        <wait time="120" stepKey="waitScheduletoStart"/>
+        <!-- run cron twice -->
+        <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwice"/>
+        <!-- Open Product in Store Front Page -->
+        <actionGroup ref="OpenStoreFrontProductPageActionGroup" stepKey="GoToProductPage">
+            <argument name="productUrlKey" value="{{SimpleProduct.urlKey}}"/>
+        </actionGroup>
+        <actionGroup ref="StorefrontAssertProductPriceOnProductPageActionGroup" stepKey="seeSimpleProductPriceOnStoreFrontPage4">
+            <argument name="productPrice" value="10"/>
+        </actionGroup>
+        <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="seeProductNameInStoreFront">
+            <argument name="productName" value="Simple 51329 UPDATED"/>
+        </actionGroup>
+        <actionGroup ref="AssertStorefrontShortProductDescriptionActionGroup" stepKey="seeShortDescriptionStorefront">
+            <argument name="productShortDescription" value="Simple 51329 Description UPDATED"/>
+        </actionGroup>
+        <!-- Assert product video in storefront product page -->
+        <actionGroup ref="AssertProductVideoStorefrontProductPageActionGroup" stepKey="assertProductVideoPresentInStorefrontProductPage">
+            <argument name="videoType" value="vimeo"/>
+        </actionGroup>
+        <!-- Assert product image in storefront product page -->
+        <actionGroup ref="AssertProductImageStorefrontProductPageActionGroup" stepKey="assertProductImageStorefrontProductPageActionGroup">
+            <argument name="product" value="SimpleProduct"/>
+            <argument name="image" value="AdobeThumbImage"/>
+        </actionGroup>
+        <!-- verify area options -->
+        <actionGroup ref="StorefrontAssertCustomOptionByTitleActionGroup" stepKey="assertAreaOptionByTitleOnStorefrontInPreview">
+            <argument name="title" value="Option 1 UPDATED"/>
+        </actionGroup>
+        <!-- verify checkbox options -->
+        <actionGroup ref="StorefrontAssertCustomOptionByTitleActionGroup" stepKey="assertCheckboxOptionByTitleOnStorefrontInPreview">
+            <argument name="title" value="Option 3 ADDED"/>
+        </actionGroup>
+        <wait time="60" stepKey="waitScheduletoEnd"/>
+        <!-- run cron twice -->
+        <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwice1"/>
+        <!-- Open Product in Store Front Page -->
+        <actionGroup ref="OpenStoreFrontProductPageActionGroup" stepKey="GoToProductPage1">
+            <argument name="productUrlKey" value="{{SimpleProduct.urlKey}}"/>
+        </actionGroup>
+        <!-- verify name of product -->
+        <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="seeProductNameInStoreFront1">
+            <argument name="productName" value="{{SimpleProduct.name}}"/>
+        </actionGroup>
+        <!-- verify description of product -->
+        <actionGroup ref="AssertStorefrontShortProductDescriptionActionGroup" stepKey="seeShortDescriptionStorefront1">
+            <argument name="productShortDescription" value="Simple 51329 Description"/>
+        </actionGroup>
+        <!-- verify price of product -->
+        <actionGroup ref="StorefrontAssertProductPriceOnProductPageActionGroup" stepKey="seeSimpleProductPriceOnStoreFrontPage1">
+            <argument name="productPrice" value="{{SimpleProduct.price}}"/>
+        </actionGroup>
+        <!-- verify field options -->
+        <actionGroup ref="StorefrontAssertCustomOptionByTitleActionGroup" stepKey="assertAreaOptionByTitleOnStorefrontInPreview1">
+            <argument name="title" value="Option1"/>
+        </actionGroup>
+        <!-- verify dropdown options -->
+        <actionGroup ref="StorefrontAssertCustomOptionByTitleActionGroup" stepKey="assertCheckboxOptionByTitleOnStorefrontInPreview1">
+            <argument name="title" value="Option2"/>
+        </actionGroup>
+    </test>
+</tests>
+

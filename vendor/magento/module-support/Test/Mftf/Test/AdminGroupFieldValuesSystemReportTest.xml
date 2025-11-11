@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminGroupFieldValuesSystemReportTest">
+        <annotations>
+            <features value="System Reports"/>
+            <stories value="All System Reports together"/>
+            <group value="reports"/>
+            <title value="Generating new System Report"/>
+            <description value="This test verifies that admin should be able to create General,Environment,Modules,Stores,Attributes,Configuration,Cron,Design,Data,Logs,Events System report together"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-3835"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="login"/>
+        </before>
+        <after>
+            <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage"/>
+            <actionGroup ref="AdminDeleteAllSystemReportsActionGroup" stepKey="adminDeleteCreatedSystemReport"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage"/>
+        <waitForElementClickable selector="{{SystemReportSection.newReport}}" stepKey="waitForNewReportBtn"/>
+        <click selector="{{SystemReportSection.newReport}}" stepKey="clickOnNewReportBtn"/>
+        <waitForPageLoad stepKey="waitForPageLoadToViewCreateSystemReport"/>
+        <waitForText selector="{{SystemReportSection.verifyCreateSystemReportText}}" userInput="After you make your selections, click the &quot;Create&quot; button. Then stand by while the System Report is generated. This may take a few minutes. You will receive a notification once this step is completed." stepKey="adminVerifyCreateSystemReportPage"/>
+        <click selector="{{SystemReportSection.createbtn}}" stepKey="clickOnCreateBtnToCreateReport"/>
+        <waitForPageLoad stepKey="waitForPageLoadToSaveSystemReport"/>
+        <waitForText selector="{{SystemReportSection.systemReport}}" userInput="System Reports" stepKey="adminVerifyUserRedirectedToTheSystemReportsPage"/>
+        <waitForText selector="{{SystemReportSection.verifySystemReportSaved}}" userInput="The system report has been generated." stepKey="adminVerifySystemReportGeneratedTextIsVisible"/>
+        <actionGroup ref="AdminNavigateToSystemReportPageActionGroup" stepKey="adminNavigateToSystemReportPage1"/>
+        <!--Select the collective created system report and view the reports-->
+        <actionGroup ref="AdminSelectCreatedReportActionGroup" stepKey="adminSelectCreatedReportInTheSystemReportGrid">
+            <argument name="reportGroup" value="General, Data, Environment, Modules, Configuration, Logs, Attributes, Events, Cron, Design, Stores"/>
+        </actionGroup>
+        <!--Navigate to Logs Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForLogs">
+            <argument name="tabName" value="logs"/>
+        </actionGroup>
+        <!--Verify Logs reports inside created report-->
+        <actionGroup ref="AdminVerifyLogsInfoActionGroup" stepKey="adminVerifyLogsInfo"/>
+        <!--Navigate to General Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForGeneral">
+            <argument name="tabName" value="general"/>
+        </actionGroup>
+        <!--Verify general reports inside created report-->
+        <actionGroup ref="AdminVerifyGeneralInfoActionGroup" stepKey="adminVerifyGeneralInfo"/>
+        <!--Navigate to Data Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForData">
+            <argument name="tabName" value="data"/>
+        </actionGroup>
+        <!--Verify Data reports inside created report-->
+        <actionGroup ref="AdminVerifyDataInfoActionGroup" stepKey="adminVerifyDataInfo"/>
+        <!--Navigate to Environment Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForEnvironment">
+            <argument name="tabName" value="environment"/>
+        </actionGroup>
+        <!--Verify Data reports inside created report-->
+        <waitForText selector="{{SystemReportSection.verifyTextFor('environment')}}" userInput="Environment Information" stepKey="systemReportContainsEnvironmentInformation"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('environment')}}" userInput="MySQL Status" stepKey="systemReportContainsMySQLStatus"/>
+        <!--Navigate to Modules Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForModules">
+            <argument name="tabName" value="modules"/>
+        </actionGroup>
+        <!--Verify Modules reports inside created report-->
+        <actionGroup ref="AdminVerifyModulesInfoActionGroup" stepKey="adminVerifyModulesInfo"/>
+        <!--Navigate to Configuration Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForConfiguration">
+            <argument name="tabName" value="configuration"/>
+        </actionGroup>
+        <!--Verify Configuration reports inside created report-->
+        <waitForText selector="{{SystemReportSection.verifyTextFor('configuration')}}" userInput="Configuration" stepKey="systemReportContainsConfiguration"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('configuration')}}" userInput="Data from app/etc/env.php" stepKey="systemReportContainsDataFromApp"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('configuration')}}" userInput="Shipping Methods" stepKey="systemReportContainsShippingMethods"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('configuration')}}" userInput="Payment Methods" stepKey="systemReportContainsPaymentMethods"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('configuration')}}" userInput="Payments Functionality Matrix" stepKey="systemReportContainsPaymentsFunctionalityMatrix"/>
+        <!--Navigate to Attributes Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForAttributes">
+            <argument name="tabName" value="attributes"/>
+        </actionGroup>
+        <!--Verify Attributes reports inside created report-->
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="User Defined Eav Attributes" stepKey="systemReportContainsUserDefinedEavAttributes"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="New Eav Attributes" stepKey="systemReportContainsNewEavAttributes"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="Entity Types" stepKey="systemReportContainsEntityTypes"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="All Eav Attributes" stepKey="systemReportContainsAllEavAttributes"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="Category Eav Attributes" stepKey="systemReportContainsCategoryEavAttributes"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="Product Eav Attributes" stepKey="systemReportContainsProductEavAttributes"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="Customer Eav Attributes" stepKey="systemReportContainsCustomerEavAttributes"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="Customer Address Eav Attributes" stepKey="systemReportContainsCustomerAddressEavAttributes"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('attributes')}}" userInput="Rma Item Eav Attributes" stepKey="systemReportContainsRmaItemEavAttributes"/>
+        <!--Navigate to Events Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForEvents">
+            <argument name="tabName" value="events"/>
+        </actionGroup>
+        <!--Verify Events reports inside created report-->
+        <actionGroup ref="AdminVerifyEventsInfoActionGroup" stepKey="adminVerifyEventsInfo"/>
+        <!--Navigate to Cron Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForCron">
+            <argument name="tabName" value="cron"/>
+        </actionGroup>
+        <!--Verify Cron reports inside created report-->
+        <actionGroup ref="AdminVerifyCronInfoActionGroup" stepKey="adminVerifyCronInfo"/>
+        <!--Navigate to Design Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForDesign">
+            <argument name="tabName" value="design"/>
+        </actionGroup>
+        <!--Verify Design reports in the created report-->
+        <waitForText selector="{{SystemReportSection.verifyTextFor('design')}}" userInput="Adminhtml Themes List" stepKey="systemReportContainsAdminhtmlThemesList"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('design')}}" userInput="Frontend Themes List" stepKey="systemReportContainsFrontendThemesList"/>
+        <!--Navigate to Stores Tab of the system reports-->
+        <actionGroup ref="AdminSelectSystemReportTabActionGroup" stepKey="adminSelectSystemReportTabForStores">
+            <argument name="tabName" value="stores"/>
+        </actionGroup>
+        <!--Verify Stores reports in the created report-->
+        <actionGroup ref="AdminVerifyStoresInfoActionGroup" stepKey="adminVerifyStoresInfo"/>
+    </test>
+</tests>

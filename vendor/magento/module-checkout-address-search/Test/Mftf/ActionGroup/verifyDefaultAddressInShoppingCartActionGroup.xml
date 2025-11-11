@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <!-- Check selected shipping address information on shipping information step -->
+    <actionGroup name="verifyDefaultAddressInShoppingCartActionGroup">
+        <arguments>
+            <argument name="customerVar"/>
+            <argument name="customerAddressVar"/>
+        </arguments>
+        <waitForElement selector="{{CheckoutShippingSection.shippingTab}}" time="30" stepKey="waitForShippingSectionLoaded"/>
+        <waitForText stepKey="VerifyFirstNameInSelectedAddress" selector="{{CheckoutShippingAddressSection.verifyDefaultAddress}}" userInput="{{customerVar.firstname}}" />
+        <waitForText stepKey="VerifyLastNameInSelectedAddress" selector="{{CheckoutShippingAddressSection.verifyDefaultAddress}}" userInput="{{customerVar.lastname}}" />
+        <waitForText stepKey="VerifyStreetInSelectedAddress" selector="{{CheckoutShippingAddressSection.verifyDefaultAddress}}" userInput="{{customerAddressVar.street[0]}}" />
+        <waitForText stepKey="VerifyCityInSelectedAddress" selector="{{CheckoutShippingAddressSection.verifyDefaultAddress}}" userInput="{{customerAddressVar.city}}" />
+        <waitForText stepKey="VerifyZipInSelectedAddress" selector="{{CheckoutShippingAddressSection.verifyDefaultAddress}}" userInput="{{customerAddressVar.postcode}}" />
+        <waitForText stepKey="VerifyPhoneInSelectedAddress" selector="{{CheckoutShippingAddressSection.verifyDefaultAddress}}" userInput="{{customerAddressVar.telephone}}" />
+    </actionGroup>
+</actionGroups>

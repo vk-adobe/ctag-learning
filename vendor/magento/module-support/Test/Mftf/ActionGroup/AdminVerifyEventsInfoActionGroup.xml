@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminVerifyEventsInfoActionGroup">
+        <annotations>
+            <description>Admin verify Events information columns is present in the created system report</description>
+        </annotations>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Custom Global Events" stepKey="systemReportContainsCustomGlobalEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Custom Admin Events" stepKey="systemReportContainsCustomAdminEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Custom Frontend Events" stepKey="systemReportContainsCustomFrontendEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Custom Doc Events" stepKey="systemReportContainsCustomDocEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Custom Crontab Events" stepKey="systemReportContainsCustomCrontabEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Custom REST Events" stepKey="systemReportContainsCustomRESTEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Custom SOAP Events" stepKey="systemReportContainsCustomSOAPEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Core Global Events" stepKey="systemReportContainsCoreGlobalEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Core Admin Events" stepKey="systemReportContainsCoreAdminEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Core Frontend Events" stepKey="systemReportContainsCoreFrontendEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Core Doc Events" stepKey="systemReportContainsCoreDocEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Core Crontab Events" stepKey="systemReportContainsCoreCrontabEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Core REST Events" stepKey="systemReportContainsCoreRESTEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="Core SOAP Events" stepKey="systemReportContainsCoreSOAPEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="All Global events" stepKey="systemReportContainsAllGlobalEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="All Admin Events" stepKey="systemReportContainsAllAdminEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="All Frontend Events" stepKey="systemReportContainsAllFrontendEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="All Doc Events" stepKey="systemReportContainsAllDocEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="All Crontab Events" stepKey="systemReportContainsAllCrontabEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="All REST Events" stepKey="systemReportContainsAllRESTEvents"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('events')}}" userInput="All SOAP Events" stepKey="systemReportContainsAllSOAPEvents"/>
+    </actionGroup>
+</actionGroups>

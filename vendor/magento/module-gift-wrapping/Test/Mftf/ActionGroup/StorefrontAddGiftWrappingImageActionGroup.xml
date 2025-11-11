@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="StorefrontAddGiftWrappingImageActionGroup">
+        <annotations>
+            <description>Add gift Wrapping at item Level</description>
+        </annotations>
+        <arguments>
+            <argument name="productName" type="string"/>
+            <argument name="giftItemWrappingDesign" type="string" defaultValue="Test Design"/>
+        </arguments>
+        <waitForElementClickable selector="{{CheckoutCartGiftWrappingSection.cartItemGiftWrapping(productName, giftItemWrappingDesign)}}" stepKey="waitVisibleImage"/>
+        <click selector="{{CheckoutCartGiftWrappingSection.cartItemGiftWrapping(productName, giftItemWrappingDesign)}}" stepKey="clickSmallImage"/>
+        <waitForElementClickable selector="{{CheckoutCartGiftWrappingSection.clickImage}}" stepKey="waitToClickOnImage"/>
+        <click selector="{{CheckoutCartGiftWrappingSection.clickImage}}" stepKey="clickImage"/>
+        <waitForElementClickable selector="{{CheckoutCartGiftWrappingSection.cartItemClickButtonGiftUpdate(productName)}}" stepKey="waitToClickOnUpdate"/>
+        <click selector="{{CheckoutCartGiftWrappingSection.cartItemClickButtonGiftUpdate(productName)}}" stepKey="clickButtonGiftUpdate"/>
+        <waitForPageLoad stepKey="waitForCheckoutCartPageReload"/>
+    </actionGroup>
+</actionGroups>

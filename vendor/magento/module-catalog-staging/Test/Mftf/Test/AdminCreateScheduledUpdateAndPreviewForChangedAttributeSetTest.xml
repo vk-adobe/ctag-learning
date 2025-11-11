@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateScheduledUpdateAndPreviewForChangedAttributeSetTest">
+        <annotations>
+            <features value="CatalogStaging"/>
+            <stories value="Create a Schedule Update for product"/>
+            <title value="Creating a schedule update for product after changing attribute set"/>
+            <description value="Changed attribute set is applicable for Simple Product if create new Update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4180"/>
+        </annotations>
+        <before>
+            <!-- Create Simple Product -->
+            <createData entity="SimpleProduct" stepKey="simpleProduct">
+                <field key="price">10.00</field>
+            </createData>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="LoginAsAdmin"/>
+            <createData entity="CatalogAdditionalAttributeSet" stepKey="createAttributeSet"/>
+            <!-- Create an attribute -->
+            <createData entity="productAttributeWithTwoOptions" stepKey="createConfigProductAttribute"/>
+            <!--Create two attribute options-->
+            <createData entity="ProductAttributeOption7" stepKey="createConfigProductAttributeOption1">
+                <requiredEntity createDataKey="createConfigProductAttribute"/>
+            </createData>
+            <createData entity="ProductAttributeOption8" stepKey="createConfigProductAttributeOption2">
+                <requiredEntity createDataKey="createConfigProductAttribute"/>
+            </createData>
+            <amOnPage url="{{AdminProductAttributeSetEditPage.url}}/$$createAttributeSet.attribute_set_id$$/" stepKey="onAttributeSetEdit"/>
+            <actionGroup ref="AssignAttributeToGroupActionGroup" stepKey="assignAttributeToGroup">
+                <argument name="group" value="Product Details"/>
+                <argument name="attribute" value="$$createConfigProductAttribute.attribute_code$$"/>
+            </actionGroup>
+            <actionGroup ref="SaveAttributeSetActionGroup" stepKey="SaveAttributeSet"/>
+        </before>
+            <!-- Go to the edit page of the product that we just created -->
+            <amOnPage url="{{AdminProductEditPage.url($$simpleProduct.id$$)}}" stepKey="openProduct"/>
+            <waitForPageLoad stepKey="waitForProductPageLoad"/>
+            <!--Create the staging update-->
+            <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+                <argument name="stage" value="UpdateWithDatePlusTwoDays"/>
+                <argument name="updateName" value="{{_defaultStaging.updateName}}"/>
+            </actionGroup>
+            <actionGroup ref="AdminSelectAttributeSetAndCodeFilterActionGroup" stepKey="selectAttributeSetAndCodeFilterActionGroup"/>
+            <waitForElementVisible selector="{{AdminScheduledChangesSection.scheduleViewEdit(UpdateWithDatePlusTwoDays.updateName)}}" stepKey="waitForScheduleViewEditLinkVisible"/>
+            <click selector="{{AdminScheduledChangesSection.scheduleViewEdit(UpdateWithDatePlusTwoDays.updateName)}}" stepKey="clickScheduleViewEditLink"/>
+            <waitForElementVisible selector="{{AdminStagingSlideOutSection.attributeSelectedOption}}" stepKey="waitForAttributeSelectedOption"/>
+            <grabTextFrom selector="{{AdminStagingSlideOutSection.attributeSelectedOption}}" stepKey="grabAttributeSelectedOption"/>
+            <assertEquals message="CompareAttribute" stepKey="assertCompareAttribute">
+                <actualResult type="variable">$$createAttributeSet.attribute_set_name$$</actualResult>
+                <expectedResult type="string">$grabAttributeSelectedOption</expectedResult>
+            </assertEquals>
+            <waitForElementVisible selector="{{AdminStagingSlideOutSection.attributeSelectedCodeFilter('$$createConfigProductAttribute.attribute_code$$', '$$createConfigProductAttributeOption1.option[store_labels][1][label]$$')}}" stepKey="waitForAttributeSelectedColor"/>
+            <waitForElementVisible selector="{{AdminStagingSlideOutSection.activeCloseButton}}" stepKey="waitForactiveCloseButtonToVisible"/>
+            <click selector="{{AdminStagingSlideOutSection.activeCloseButton}}" stepKey="closeView"/>
+            <!-- Go to the preview staging update page and check updates -->
+            <actionGroup ref="openPreviewForScheduledUpdate" stepKey="clickPreview"/>
+            <!-- Verify the More Information tab -->
+            <waitForElementClickable selector="{{StorefrontProductMoreInformationSection.moreInformation}}" stepKey="waitForClickTheMoreInformationTab" />
+            <click selector="{{StorefrontProductMoreInformationSection.moreInformation}}" stepKey="clickTheMoreInformationTab" />
+            <waitForElementVisible selector="{{StorefrontProductMoreInformationSection.customAttributeLabel('$$createConfigProductAttribute.attribute[frontend_labels][0][label]$$')}}" stepKey="verifyMoreInfoCustomAttribute"/>
+            <waitForElementVisible selector="{{StorefrontProductMoreInformationSection.customAttributeValueCheck('$$createConfigProductAttributeOption1.option[store_labels][1][label]$$')}}" stepKey="verifyMoreInfoCustomAttributeValue"/>
+        <after>
+            <!-- Delete the simple product -->
+            <deleteData createDataKey="simpleProduct" stepKey="deleteSimpleProduct"/>
+            <deleteData createDataKey="createConfigProductAttribute" stepKey="deleteConfigProductAttribute"/>
+            <deleteData createDataKey="createAttributeSet" stepKey="deleteAttributeSet"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+    </test>
+</tests>

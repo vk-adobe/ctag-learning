@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/**
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminMinimumStockThresholdSettingsSortTest">
+        <annotations>
+            <features value="VisualMerchandiser"/>
+            <stories value="Apply Stock settings from Visual Merchandiser Configuration."/>
+            <title value="Apply Stock settings from Visual Merchandiser Configuration."/>
+            <description value="Admin verifies how the Minimum Stock Threshold setting affects category sorting."/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4253"/>
+            <group value="VisualMerchandiser"/>
+        </annotations>
+        <before>
+            <magentoCLI command="config:set {{CatalogInventoryManageStockDisable.path}} {{CatalogInventoryManageStockDisable.value}}" stepKey="manageStockDisableProducts"/>
+            <createData entity="SimpleSubCategory" stepKey="createCategory"/>
+            <!-- Product with Qty = 0 -->
+            <createData entity="SimpleProduct"  stepKey="createProductStock0">
+                <requiredEntity createDataKey="createCategory"/>
+                <field key="quantity">0</field>
+            </createData>
+            <!-- Product with Qty = 1 -->
+            <createData entity="SimpleProduct" stepKey="createProductStock1">
+                <requiredEntity createDataKey="createCategory"/>
+                <field key="quantity">1</field>
+            </createData>
+            <!-- Product with Qty = 2 -->
+            <createData entity="SimpleProduct" stepKey="createProductStock2">
+                <requiredEntity createDataKey="createCategory"/>
+                <field key="quantity">2</field>
+            </createData>
+            <!-- Product with Qty = 3 -->
+            <createData entity="SimpleProduct" stepKey="createProductStock3">
+                <requiredEntity createDataKey="createCategory"/>
+                <field key="quantity">3</field>
+            </createData>
+            <!-- Product with Qty = 100 -->
+            <createData entity="SimpleProduct" stepKey="createProductStock100">
+                <requiredEntity createDataKey="createCategory"/>
+                <field key="quantity">100</field>
+            </createData>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <!-- Update quantity on createProductStock0-->
+            <amOnPage url="{{AdminProductEditPage.url($createProductStock0.id$)}}" stepKey="openEditProductStock0"/>
+            <fillField selector="{{AdminProductFormSection.productQuantity}}" userInput="0" stepKey="fillQuantityStock0"/>
+            <click selector="{{AdminProductFormActionSection.saveButton}}" stepKey="clickSaveProductStock0"/>
+            <!-- Update quantity on createProductStock1-->
+            <amOnPage url="{{AdminProductEditPage.url($createProductStock1.id$)}}" stepKey="openEditProductStock1"/>
+            <fillField selector="{{AdminProductFormSection.productQuantity}}" userInput="1" stepKey="fillQuantityStock1"/>
+            <click selector="{{AdminProductFormActionSection.saveButton}}" stepKey="clickSaveProductStock1"/>
+            <!-- Update quantity on createProductStock2-->
+            <amOnPage url="{{AdminProductEditPage.url($createProductStock2.id$)}}" stepKey="openEditProductStock2"/>
+            <fillField selector="{{AdminProductFormSection.productQuantity}}" userInput="2" stepKey="fillQuantityStock2"/>
+            <click selector="{{AdminProductFormActionSection.saveButton}}" stepKey="clickSaveProductStock2"/>
+            <!-- Update quantity on createProductStock3-->
+            <amOnPage url="{{AdminProductEditPage.url($createProductStock3.id$)}}" stepKey="openEditProductStock3"/>
+            <fillField selector="{{AdminProductFormSection.productQuantity}}" userInput="3" stepKey="fillQuantityStock3"/>
+            <click selector="{{AdminProductFormActionSection.saveButton}}" stepKey="clickSaveProductStock3"/>
+            <!-- Update quantity on createProductStock100-->
+            <amOnPage url="{{AdminProductEditPage.url($createProductStock100.id$)}}" stepKey="openEditProductStock100"/>
+            <fillField selector="{{AdminProductFormSection.productQuantity}}" userInput="100" stepKey="fillQuantityStock100"/>
+            <click selector="{{AdminProductFormActionSection.saveButton}}" stepKey="clickSaveProductStock100"/>
+        </before>
+        <after>
+            <magentoCLI command="config:set {{CatalogInventoryManageStockDisable.path}} 1" stepKey="manageStockEnable"/>
+            <deleteData createDataKey="createProductStock0" stepKey="deleteProductStock0"/>
+            <deleteData createDataKey="createProductStock1" stepKey="deleteProductStock1"/>
+            <deleteData createDataKey="createProductStock2" stepKey="deleteProductStock2"/>
+            <deleteData createDataKey="createProductStock3" stepKey="deleteProductStock3"/>
+            <deleteData createDataKey="createProductStock100" stepKey="deleteProductStock100"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="adminLogout"/>
+        </after>
+        <actionGroup ref="SetMinimumStockThresholdActionGroup" stepKey="setMinimumStockThreshold">
+            <argument name="threshold" value="2"/>
+        </actionGroup>
+        <!-- Clear Cache -->
+        <actionGroup ref="CliCacheFlushActionGroup" stepKey="flushCache">
+            <argument name="tags" value=""/>
+        </actionGroup>
+        <!-- Open Category Page-->
+        <actionGroup ref="OpenCategoryFromCategoryTreeActionGroup" stepKey="getCategoryId">
+            <argument name="category" value="$$createCategory.name$$"/>
+        </actionGroup>
+        <actionGroup ref="OpenProductsInCategorySectionActionGroup" stepKey="openProductsInCategorySectionBeforeSort"/>
+        <actionGroup ref="MoveProductByPositionFieldGridModeActionGroup" stepKey="MoveProductByPositionFieldGridMode2">
+            <argument name="rowFrom" value="4"/>
+            <argument name="rowTo" value="5"/>
+        </actionGroup>
+        <actionGroup ref="SortProductsByCriteriaInCategoryActionGroup" stepKey="SelectSortOrderInProductInCategory1">
+            <argument name="criteria" value="Move low stock to top"/>
+        </actionGroup>
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="assertSimpleProduct1InGrid">
+            <argument name="productName" value="$$createProductStock0.name$$"/>
+            <argument name="position" value="1"/>
+        </actionGroup>
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="assertSimpleProduct2InGrid">
+            <argument name="productName" value="$$createProductStock1.name$$"/>
+            <argument name="position" value="2"/>
+        </actionGroup>
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="assertSimpleProduct100InGrid">
+            <argument name="productName" value="$$createProductStock100.name$$"/>
+            <argument name="position" value="5"/>
+        </actionGroup>
+        <actionGroup ref="SortProductsByCriteriaInCategoryActionGroup" stepKey="SelectSortOrderInProductInCategoryOutOfStock">
+            <argument name="criteria" value="Move out of stock to bottom"/>
+        </actionGroup>
+        <!-- The Product with Quantity 0 is in last position 5 -->
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="assertSimpleProduct0InGridAfterSort">
+            <argument name="productName" value="$$createProductStock0.name$$"/>
+            <argument name="position" value="5"/>
+        </actionGroup>
+        <!-- The Product with Quantity 1 is in position 4 -->
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="assertSimpleProduct1InGridAfterSort">
+            <argument name="productName" value="$$createProductStock1.name$$"/>
+            <argument name="position" value="4"/>
+        </actionGroup>
+        <!-- The Product with Quantity 2 is in position 3 -->
+        <actionGroup ref="AdminCheckProductPositionInCategoryProductsGridActionGroup" stepKey="assertSimpleProduct2InGridAfterSort">
+            <argument name="productName" value="$$createProductStock2.name$$"/>
+            <argument name="position" value="3"/>
+        </actionGroup>
+    </test>
+</tests>
+

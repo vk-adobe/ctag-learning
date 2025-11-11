@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright 2014 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_form_template_handle"/>
+    <body>
+        <referenceBlock name="customer_address_edit">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">Magento_CustomerCustomAttributes::customer/address/edit.phtml</argument>
+            </action>
+            <arguments>
+                <argument name="check_attributes_on_render" xsi:type="array">
+                    <item name="telephone" xsi:type="string">telephone</item>
+                </argument>
+                <argument name="region_provider" xsi:type="object">Magento\CustomerCustomAttributes\ViewModel\Address\RegionProvider</argument>
+            </arguments>
+            <block class="Magento\CustomerCustomAttributes\Block\Form" name="customer_form_address_user_attributes" template="Magento_CustomerCustomAttributes::form/userattributes.phtml" cacheable="false">
+                <action method="setFormCode">
+                    <argument name="code" xsi:type="string">customer_address_edit</argument>
+                </action>
+                <action method="setEntityModelClass">
+                    <argument name="code" xsi:type="string">Magento\Customer\Model\Address</argument>
+                </action>
+                <arguments>
+                    <argument name="view_model" xsi:type="object">AddressFileAttribute</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

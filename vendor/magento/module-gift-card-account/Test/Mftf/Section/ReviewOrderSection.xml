@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="urn:magento:mftf:Page/etc/SectionObject.xsd">
+    <section name="ReviewOrderSection">
+        <element name="shippingAddressGiftCardPrice" type="text" selector="//div[@class='block-content'][position()={{shippingMethodPosition}}]//div[@class='box box-items']//tr[@class='totals giftcard'][position()={{giftCardPosition}}]//span[@class='price']" parameterized="true"/>
+        <element name="giftCardHeader" type="select" selector="//strong[@id='block-giftcard-heading']"/>
+        <element name="giftCardField" type="input" selector="//input[@id='giftcard-code']"/>
+        <element name="addGiftCard" type="button" selector="//span[text()='Add Gift Card']"/>
+        <element name="giftCardStatus" type="select" selector="//span[text()='Check Gift Card status and balance']"/>
+        <element name="grandTotal" type="text" selector="//td[@data-th='Grand Total']//strong"/>
+        <element name="placeOrderBtn" type="button" selector="#review-button" timeout="30"/>
+    </section>
+</sections>

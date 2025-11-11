@@ -1,0 +1,67 @@
+<?php
+/**
+ * Copyright 2014 Adobe
+ * All Rights Reserved.
+ */
+/**
+ * Order by SKU Failed Items grid
+ *
+ * @var $block \Magento\AdvancedCheckout\Block\Sku\Products
+ * @var $escaper \Magento\Framework\Escaper
+ */
+
+use Magento\Tax\Helper\Data;
+
+// phpcs:disable Magento2.Files.LineLength
+// phpcs:disable Magento2.Templates.ThisInTemplate
+?>
+<div class="block block-cart-failed">
+    <div class="block-title">
+        <strong><?= $escaper->escapeHtml(__('Products Requiring Attention')) ?></strong>
+    </div>
+    <div class="block-content">
+        <form action="<?= $escaper->escapeUrl($block->getFormActionUrl()) ?>"
+              method="post" data-mage-init='{"validation": {}}' class="form form-cart-failed">
+            <div class="cart table-wrapper">
+                <table id="failed-products-table" class="cart items data failed">
+                    <caption class="table-caption">
+                        <?= $escaper->escapeHtml(__('Products Requiring Attention')) ?>
+                    </caption>
+                    <?php $mergedCells = ($this->helper(Data::class)->displayCartBothPrices() ? 2 : 1); ?>
+                    <thead>
+                    <tr>
+                        <th class="col item" scope="col">
+                            <span><?= $escaper->escapeHtml(__('Item')) ?></span>
+                        </th>
+                        <th class="col price" scope="col">
+                            <span><?= $escaper->escapeHtml(__('Price')) ?></span>
+                        </th>
+                        <th class="col qty" scope="col"><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                    </tr>
+                    </thead>
+                    <?php foreach ($block->getItems() as $_item): ?>
+                        <?= $block->getItemHtml($_item) ?>
+                    <?php endforeach ?>
+                </table>
+            </div>
+            <div class="cart primary actions">
+                <button type="submit"
+                        title="<?= $escaper->escapeHtml(__('Add to Cart')) ?>"
+                        class="action tocart">
+                    <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+                </button>
+            </div>
+        </form>
+        <form action="<?= $escaper->escapeUrl($block->getDeleteAllItemsUrl()) ?>"
+              method="post" data-mage-init='{"validation": {}}' class="form form-cart-failed">
+            <div class="cart secondary actions">
+                <button id="remove_all_failed_items"
+                        type="button"
+                        class="action"
+                        title="<?= $escaper->escapeHtml(__('Remove All')) ?>">
+                    <span><?= $escaper->escapeHtml(__('Remove All')) ?></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

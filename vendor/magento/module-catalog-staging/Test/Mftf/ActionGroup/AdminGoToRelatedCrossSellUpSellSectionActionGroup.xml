@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminGoToRelatedCrossSellUpSellSectionActionGroup">
+        <annotations>
+            <description>Admin go to related , upsell ,related product section in catalog staging section.</description>
+        </annotations>
+        <scrollTo selector="{{AdminCatalogStagingSlideOutSection.relatedDropdown}}" stepKey="scrollToRelatedProductsSection"/>
+        <conditionalClick selector="{{AdminCatalogStagingSlideOutSection.relatedDropdown}}" dependentSelector="{{AdminCatalogStagingSlideOutSection.addRelatedProducts}}" visible="false" stepKey="openRelatedCrossSellUpSellProductsDropDown"/>
+    </actionGroup>
+</actionGroups>

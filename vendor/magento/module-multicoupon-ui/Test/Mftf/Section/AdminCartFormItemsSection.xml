@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/************************************************************************
+ *
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ * ************************************************************************
+ */
+-->
+
+<sections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:mftf:Page/etc/SectionObject.xsd">
+    <section name="AdminCartFormItemsSection">
+        <element name="updateItemsAndQuantities" type="button" selector="//span[contains(text(),'Update Items and Quantities')]"/>
+        <element name="clearShoppingCart" type="button" selector="//span[contains(text(),'Clear my shopping cart')]"/>
+        <element name="couponCode" type="input" selector="#coupon_code" timeout="30"/>
+        <element name="applyCoupon" type="button" selector="#apply_coupon"/>
+        <element name="removeCoupon" type="button" selector=".added-coupon-code .action-remove"/>
+        <element name="removeSpecificCoupon" type="button" selector=".added-coupon-code#cc_info_{{couponCode}} .action-remove" parameterized="true"/>
+        <element name="couponCodeApplied" type="text" selector=".added-coupon-code#cc_info_{{couponCode}} span" parameterized="true"/>
+        <element name="productName" type="button" selector="(.//*[@class='col-product'])[2]/span"/>
+        <element name="totalDiscount" type="text" selector="//table[contains(@class, 'order-tables')]//tfoot//td[4]//span"/>
+        <element name="rowSubtotal" type="text" selector="//table[contains(@class, 'order-tables')]//tfoot//td[5]//span"/>
+        <element name="couponErrorMessage" type="text" selector=".added-coupon-code-fail"/>
+    </section>
+</sections>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <!-- Quick search the phrase and check if the result page contains correct information -->
+    <actionGroup name="StagingUpdatePreviewQuickSearchActionGroup">
+        <annotations>
+            <description>Submits Form POST for the staging update preview search feature. Validates that the Title is present and correct.</description>
+        </annotations>
+        <arguments>
+            <argument name="phrase" type="string"/>
+        </arguments>
+        <submitForm selector="{{StorefrontQuickSearchSection.searchMiniForm}}" parameterArray="['q' => {{phrase}}]" stepKey="searchProductOnStagingUpdatePreview"/>
+        <dontSee selector="{{StorefrontCategoryProductSection.ProductTitleByName({{phrase}})}}" stepKey="dontSeeProduct"/>
+    </actionGroup>
+</actionGroups>

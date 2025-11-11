@@ -1,0 +1,109 @@
+<!--
+/************************************************************************
+ *
+ * ADOBE CONFIDENTIAL
+ * ___________________
+ *
+ * Copyright 2024 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ * ************************************************************************
+ */
+-->
+<div class="messages">
+    <div class="message notice">
+        <div data-bind="i18n: 'Permissions do not depend on store views.'"></div>
+    </div>
+</div>
+<div class="admin__field" visible="visible" css="element.setClasses(element)" afterRender="loadPermissions">
+    <label if="element.label" class="admin__field-label" attr="for: element.uid">
+        <span translate="element.label"></span>
+    </label>
+
+    <div class="admin__field-control" data-role="grid-wrapper" attr="'data-index': index">
+        <div if="element.addButton && !element.getRecordCount()">
+            <button
+                attr="{disabled: disabled, 'data-action': 'add_new_row'}"
+                type="button"
+                click="processingAddChild.bind($data, false, false, false)">
+                <span translate="addButtonLabel"></span>
+            </button>
+        </div>
+        <div data-role="spinner"
+             class="admin__data-grid-loading-mask"
+             if="$data.showSpinner">
+            <div class="spinner">
+                <span repeat="8"></span>
+            </div>
+        </div>
+        <div if="!!element.getRecordCount()" class="admin__control-table-wrapper" style="overflow-x: visible;">
+            <table class="admin__dynamic-rows admin__control-table" data-role="grid" attr="{'data-index': index}" >
+                <tfoot visible="element.addButton || (!!element.getRecordCount())">
+                <tr>
+                    <td attr="{'colspan': element.getColumnsCount()}"
+                        visible="element.addButton || (!!element.getRecordCount())">
+                        <button if="element.addButton"
+                                attr="{disabled: disabled, 'data-action': 'add_new_row'}"
+                                type="button"
+                                click="processingAddChild.bind($data, false, false, false)">
+                            <span translate="addButtonLabel"></span>
+                        </button>
+
+                        <div class="admin__data-grid-pager-wrap">
+                            <scope args="sizes" render=""></scope>
+
+                            <div class="admin__control-table-pagination" visible="!!element.getRecordCount() && pages() > 1">
+                                <div class="admin__data-grid-pager">
+                                    <button class="action-previous" type="button" data-bind="attr: {title: $t('Previous Page')}, click: previousPage, disable: isFirst()"></button>
+                                    <input class="admin__control-text" type="number" data-bind="attr: {id: ++ko.uid}, value: currentPage">
+                                    <label class="admin__control-support-text" data-bind="attr: {for: ko.uid}, text: 'of ' + pages()"></label>
+                                    <button class="action-next" type="button" data-bind="attr: {title: $t('Next Page')}, click: nextPage, disable: isLast()"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div if="!!element.getRecordCount()" class="admin__control-table-wrapper" style="overflow-x: visible;">
+            <table class="admin__dynamic-rows admin__control-table" data-role="grid" attr="{'data-index': index}">
+                <thead if="element.columnsHeader">
+                <tr>
+                    <th if="dndConfig.enabled"></th>
+                    <th repeat="foreach: labels, item: '$label'"
+                        css="setClasses($label())"
+                        visible="$label().visible"
+                        disable="$label().disabled">
+                        <span translate="$label().label"></span>
+                    </th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr class="data-row" repeat="foreach: elems, item: '$record'">
+                    <td if="dndConfig.enabled"
+                        class="col-draggable"
+                        template="name: dndConfig.template, data: dnd"></td>
+
+                    <!-- ko foreach: { data: $record().elems(), as: 'elem'}  -->
+                    <td if="elem.template"
+                        css="$parent.setClasses(elem)"
+                        visible="elem.visible() && elem.formElement !== 'hidden'"
+                        disable="elem.disabled"
+                        template="elem.template"></td>
+                    <!-- /ko -->
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

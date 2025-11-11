@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateNewAndEditCategoryUpdateTest">
+        <annotations>
+            <features value="CatalogStaging"/>
+            <stories value="Category staging update"/>
+            <title value="Create and Edit new Category Update"/>
+            <description value="Create new Category Update, edit and save again."/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-7015"/>
+            <useCaseId value="ACP2E-1344"/>
+            <group value="staging"/>
+            <group value="catalog_staging"/>
+        </annotations>
+        <before>
+            <!--Create two categories-->
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <!--Login to Admin Page-->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        </before>
+        <after>
+            <!--Delete created entities-->
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <!-- Logout Admin -->
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutFromAdminPage"/>
+        </after>
+
+        <!--Go to category admin page and check staging bocks-->
+        <actionGroup ref="GoToAdminCategoryPageByIdActionGroup" stepKey="goToCategoryPageOnAdmin">
+            <argument name="id" value="$createCategory.id$"/>
+        </actionGroup>
+        <seeElement selector="{{AdminStagingSlideOutSection.scheduledChanges}}" stepKey="seeBlockScheduledChanges"/>
+
+        <!--Create staging update for category-->
+        <actionGroup ref="navigateToStagingSlideout" stepKey="navigateToStagingSlideOut"/>
+
+        <!-- Open Search Engine Optimization -->
+        <scrollTo selector="{{AdminCategoryStagingSEOSection.sectionHeader}}" x="0" y="-80" stepKey="goToSEOTab"/>
+        <conditionalClick selector="{{AdminCategoryStagingSEOSection.sectionHeader}}" dependentSelector="{{AdminCategoryStagingSEOSection.urlKeyInput}}" visible="false" stepKey="openSEOTab"/>
+        <waitForElementVisible selector="{{AdminCategoryStagingSEOSection.urlKeyInput}}"  stepKey="waitForUrlKeyInput"/>
+
+        <!-- Check URL Key input is disabled -->
+        <grabAttributeFrom selector="{{AdminCategoryStagingSEOSection.urlKeyInput}}" userInput="disabled" stepKey="getUrlKeyInputDisabledState"/>
+        <assertEquals stepKey="assertUrlKeyInputIsDisabled">
+            <actualResult type="const">$getUrlKeyInputDisabledState</actualResult>
+            <expectedResult type="string">true</expectedResult>
+        </assertEquals>
+
+        <actionGroup ref="AdminSaveScheduleUpdateWithoutAnyFilledFieldActionGroup" stepKey="clickSaveScheduleUpdateWithoutAnyFilledField"/>
+        <actionGroup ref="AdminFillPermanentUpdateAndCategoryNameActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="UpdateDatePlusTwoMinutes"/>
+            <argument name="updateName" value="{{_defaultStaging.updateName}}"/>
+        </actionGroup>
+        <executeJS function="return Math.floor(new Date() / 1000);" stepKey="getStartingTime"/>
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveScheduleUpdateForCategory">
+            <argument name="staging" value="UpdateDatePlusTwoMinutes"/>
+        </actionGroup>
+
+        <!-- Edit the existing campaign -->
+        <actionGroup ref="GoToAdminCategoryPageByIdActionGroup" stepKey="goToCategoryPageOnAdminTwo">
+            <argument name="id" value="$createCategory.id$"/>
+        </actionGroup>
+        <click selector="{{AdminStagingSlideOutSection.viewEdit}}" stepKey="clickViewEdit"/>
+        <waitForPageLoad stepKey="waitForViewAndEditSlideOut"/>
+
+        <!-- Open Search Engine Optimization -->
+        <conditionalClick selector="{{AdminCategoryStagingSEOSection.sectionHeader}}" dependentSelector="{{AdminCategoryStagingSEOSection.urlKeyInput}}" visible="false" stepKey="openSEOTab2"/>
+        <waitForElementVisible selector="{{AdminCategoryStagingSEOSection.urlKeyInput}}"  stepKey="waitForUrlKeyInput2"/>
+
+        <!-- Check URL Key input is disabled -->
+        <grabAttributeFrom selector="{{AdminCategoryStagingSEOSection.urlKeyInput}}" userInput="disabled" stepKey="getUrlKeyInputDisabledState2"/>
+        <assertEquals stepKey="assertUrlKeyInputIsDisabled2">
+            <actualResult type="const">$getUrlKeyInputDisabledState</actualResult>
+            <expectedResult type="string">true</expectedResult>
+        </assertEquals>
+
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveScheduleUpdateForCategoryTwo">
+            <argument name="staging" value="UpdateDatePlusTwoMinutes"/>
+            <argument name="updateName" value="{{_defaultStaging.updateName}}"/>
+        </actionGroup>
+
+        <!-- Go to the preview staging update page and check updates -->
+        <actionGroup ref="openPreviewForScheduledUpdate" stepKey="clickPreview"/>
+        <seeElement selector="{{AdminCategorySidebarTreeSection.categoryHighlighted(_defaultStaging.updateName)}}" stepKey="checkCategoryTwoOnPreviewPage"/>
+        <closeTab stepKey="closePreviewTab"/>
+
+        <!-- See in dashboard staging update -->
+        <actionGroup ref="StagingDashboardSearchUpdateActionGroup" stepKey="seeUpdateInDashboard">
+            <argument name="staging" value="UpdateDatePlusTwoMinutes"/>
+        </actionGroup>
+
+        <!-- Check to see if we have waited the required time yet. If not, wait the rest of the time -->
+        <executeJS function="
+                var endingTime = Math.floor(new Date() / 1000);
+                var timePassed = endingTime - {$getStartingTime};
+                var timeLeft = 120 - timePassed;
+                return timeLeft > 0 ? timeLeft : 0;" stepKey="getTimeToWait"/>
+        <wait time="$getTimeToWait" stepKey="waitForRequiredTime"/>
+        <!-- run cron twice -->
+        <actionGroup ref="ApplyUpdatedRuleStagingByCron" stepKey="runCronTwice"/>
+        <!-- reindex and flush cache -->
+        <actionGroup ref="CliIndexerReindexActionGroup" stepKey="reindexAndFlushCache">
+            <argument name="indices" value=""/>
+        </actionGroup>
+        <actionGroup ref="CliCacheCleanActionGroup" stepKey="cleanCache">
+            <argument name="tags" value=""/>
+        </actionGroup>
+
+        <!-- Go to storefront home page and check categories name -->
+        <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="openStoreFrontHomePage"/>
+        <seeElement selector="{{AdminCategorySidebarTreeSection.categoryHighlighted(_defaultStaging.updateName)}}" stepKey="checkCategoryTwoUpdated"/>
+    </test>
+</tests>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/*******************************************************************************
+ *
+ * ADOBE CONFIDENTIAL
+ * ___________________
+ *
+ * Copyright 2025 Adobe
+ * All Rights Reserved.
+ *
+ * NOTICE: All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ ******************************************************************************/
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+
+    <actionGroup name="AdminFillTemporaryUpdateForCmsBlockActionGroup">
+        <arguments>
+            <argument name="stage" type="entity"/>
+        </arguments>
+        <!-- Create the staging update -->
+        <generateDate date="{{stage.startDate}}" format="m/d/Y g:i A"  stepKey="generateStartDate"/>
+        <generateDate date="{{stage.endDate}}" format="m/d/Y g:i A" stepKey="generateEndDate"/>
+        <!-- Fill out the staging details -->
+        <click selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" stepKey="scheduleNewUpdateBtn"/>
+        <fillField selector="{{AdminStagingSlideOutSection.updateName}}" userInput="{{stage.updateName}}" stepKey="fillName"/>
+        <fillField selector="{{AdminStagingSlideOutSection.updateDescription}}" userInput="{{stage.updateDescription}}" stepKey="fillDescription" />
+        <fillField selector="{{AdminStagingSlideOutSection.startDate}}" userInput="{$generateStartDate}" stepKey="fillStartDate"/>
+        <fillField selector="{{AdminStagingSlideOutSection.endDate}}" userInput="{$generateEndDate}" stepKey="fillEndDate"/>
+    </actionGroup>
+</actionGroups>

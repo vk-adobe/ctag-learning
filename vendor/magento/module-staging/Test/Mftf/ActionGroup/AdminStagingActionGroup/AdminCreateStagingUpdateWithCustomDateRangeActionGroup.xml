@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+
+    <actionGroup name="AdminCreateStagingUpdateWithCustomDateRangeActionGroup">
+        <annotations>
+            <description>Admin create temporary schedule update with custom date range.</description>
+        </annotations>
+
+        <arguments>
+            <argument name="startDate" type="string"/>
+            <argument name="endDate" type="string"/>
+            <argument name="stage" type="entity"/>
+        </arguments>
+
+        <amOnPage url="{{AdminProductEditPage.url($$createSimpleProduct.id$$)}}" stepKey="visitAdminProductPage"/>
+        <waitForPageLoad stepKey="waitForProductPageLoad"/>
+        <generateDate date="{{startDate}}" format="m/d/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="{{endDate}}" format="m/d/Y g:i A" stepKey="generateEndDate"/>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" stepKey="waitForClickButtonSheduleNewUpdate" />
+        <click selector="{{AdminStagingSlideOutSection.scheduleNewUpdateBtn}}" stepKey="clickButtonSheduleNewUpdate"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.updateName}}"  stepKey="waitForFillUpdateName" />
+        <fillField selector="{{AdminStagingSlideOutSection.updateName}}" userInput="{{stage.updateName}}" stepKey="fillUpdateName"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.startDate}}"  stepKey="waitForFillStartDate" />
+        <fillField selector="{{AdminStagingSlideOutSection.startDate}}" userInput="{$generateStartDate}}" stepKey="fillStartDate"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.endDate}}"  stepKey="waitForFillEndDate" />
+        <fillField selector="{{AdminStagingSlideOutSection.endDate}}" userInput="{$generateEndDate}}" stepKey="fillEndDate"/>
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.save}}" stepKey="waitForClickSave" />
+        <click selector="{{AdminStagingSlideOutSection.save}}" stepKey="clickSave"/>
+    </actionGroup>
+</actionGroups>

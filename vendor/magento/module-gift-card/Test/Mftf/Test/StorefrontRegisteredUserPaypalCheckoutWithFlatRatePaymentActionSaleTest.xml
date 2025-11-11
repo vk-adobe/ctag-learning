@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontRegisteredUserPaypalCheckoutWithFlatRatePaymentActionSaleTest">
+        <annotations>
+            <features value="GiftCard"/>
+            <stories value="Registered user add gift card product in the cart"/>
+            <title value="Registered user add gift card product in the cart"/>
+            <description value="Registered user add gift card product in the cart"/>
+            <severity value="CRITICAL"/>
+            <testCaseId value="AC-5037"/>
+            <group value="pr_exclude"/>
+        </annotations>
+        <after>
+            <actionGroup ref="DeleteProductBySkuActionGroup" stepKey="deleteProduct">
+                <argument name="sku" value="{{GiftCard.sku}}"/>
+            </actionGroup>
+        </after>
+        <!-- Create gift card product -->
+        <amOnPage url="{{AdminProductIndexPage.url}}" before="waitForCatalogProductGrid" stepKey="navigateToCatalogProductGrid"/>
+        <waitForPageLoad before="openProductFillForm" stepKey="waitForCatalogProductGrid"/>
+        <actionGroup ref="GoToSpecifiedCreateProductPageActionGroup" before="fillGiftCardProductFields" stepKey="openProductFillForm">
+            <argument name="productType" value="giftcard"/>
+        </actionGroup>
+        <!-- Fill gift card product values -->
+        <actionGroup ref="AdminFillGiftCardProductFieldsActionGroup" before="addAmountToGiftCard" stepKey="fillGiftCardProductFields">
+            <argument name="product" value="GiftCard"/>
+        </actionGroup>
+        <!-- Add amount to gift card product -->
+        <actionGroup ref="addGiftCardAmount" before="fillCategory" stepKey="addAmountToGiftCard">
+            <argument name="giftCardAmount" value="GiftCard.amounts[0]"/>
+        </actionGroup>
+        <!-- Add gift card product to category -->
+        <searchAndMultiSelectOption selector="{{AdminProductFormSection.categoriesDropdown}}" parameterArray="[$$createCategory.name$$]" before="saveProduct"  stepKey="fillCategory" />
+        <!-- Save gift card product -->
+        <actionGroup ref="SaveProductFormActionGroup" before="signUpNewUser"  stepKey="saveProduct"/>
+
+        <!-- Open product page -->
+        <actionGroup ref="StorefrontOpenProductPageActionGroup" after="addToCartFromStorefrontSimpleProductPage" stepKey="openStorefrontGiftCardProductPage">
+            <argument name="productUrl" value="{{GiftCard.sku}}"/>
+        </actionGroup>
+
+        <!-- Enter Sender's and recipient name  -->
+        <actionGroup ref="StorefrontFillGiftCardPhysicalProductFormActionGroup" after="openStorefrontGiftCardProductPage" stepKey="addDetailsOfGiftCard"/>
+
+        <!-- Add product to cart-->
+        <actionGroup ref="StorefrontClickAddToCartOnProductPageActionGroup" after="addDetailsOfGiftCard" stepKey="addToCartFromStorefrontProductPage"/>
+
+        <actionGroup ref="RemoveProductFromMiniCartActionGroup" before="goToCheckout" stepKey="removeSimpleProductFromCart">
+            <argument name="productName" value="$$createProduct.name$$"/>
+        </actionGroup>
+
+        <!-- Go to invoice tab and verify invoice is present-->
+        <actionGroup ref="AdminOpenInvoiceTabFromOrderPageActionGroup" after="seeOrderHistoryNotes" stepKey="clickInvoicesTabOrdersPage"/>
+        <waitForElementVisible selector="{{AdminOrderInvoicesTabSection.viewInvoice}}" after="clickInvoicesTabOrdersPage" stepKey="waitForInvoicesTabOpenedOne"/>
+        <seeElement selector="{{AdminOrderInvoicesTabSection.viewInvoice}}" after="waitForInvoicesTabOpenedOne" stepKey="seeForInvoicesTabOpenedOne"/>
+    </test>
+</tests>

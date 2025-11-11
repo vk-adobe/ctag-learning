@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontVerifyCodPaymentVisibleForSpecificCountryTest">
+        <annotations>
+            <title value="Checkout with search address enabled and cash on delivery payment method allowed for that specific Country."/>
+            <description value="Cash on Delivery method is visible for specified country"/>
+            <stories value="Cash on Delivery method is visible for specified country"/>
+            <features value="OnePageCheckout"/>
+            <severity value="AVERAGE"/>
+            <testCaseId value="AC-3216"/>
+            <group value="payment"/>
+        </annotations>
+        <before>
+            <!--Create Simple Product-->
+            <createData entity="SimpleProduct" stepKey="simpleProduct"/>
+            <!--Create Customer-->
+            <createData entity="Simple_US_Customer_US_UK_Addresses" stepKey="simpleUsCustomer"/>
+            <magentoCLI command="config:set {{DisplayBillingAddressOnPaymentPage.path}} {{DisplayBillingAddressOnPaymentPage.value}}" stepKey="displayBillingAddressOnPaymentPage"/>
+            <!--Enable Cash On Delivery payment method-->
+            <actionGroup ref="CashOnDeliverySpecificCountryActionGroup" stepKey="enableCashOnDelivery">
+                <argument name="path" value="{{CashOnDeliveryEnableConfigData.path}}"/>
+                <argument name="value" value="{{CashOnDeliveryEnableConfigData.value}}"/>
+                <argument name="allowSpecific" value="{{CashOnDeliveryApplicableSpecificCountryConfigData.value}}"/>
+                <argument name="specificCountry" value="GB"/>
+            </actionGroup>
+        </before>
+        <after>
+            <!--Customer log out-->
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="customerLogout"/>
+            <!--Delete created product-->
+            <deleteData createDataKey="simpleProduct" stepKey="deleteProduct"/>
+            <!--Delete Customer-->
+            <actionGroup ref="StorefrontCustomerLogoutActionGroup" stepKey="logoutCustomer" />
+            <deleteData createDataKey="simpleUsCustomer" stepKey="deleteCustomer"/>
+            <magentoCLI command="config:set {{DisplayBillingAddressOnPaymentMethod.path}} {{DisplayBillingAddressOnPaymentMethod.value}}" stepKey="displayBillingAddressOnPaymentMethod"/>
+            <!--Disable Cash On Delivery method-->
+            <actionGroup ref="CashOnDeliverySpecificCountryActionGroup" stepKey="disableCashOnDelivery"/>
+        </after>
+        <!--Login to storefront-->
+        <actionGroup ref="LoginToStorefrontActionGroup" stepKey="customerLogin">
+            <argument name="Customer" value="$$simpleUsCustomer$$" />
+        </actionGroup>
+        <!--Add Simple Product to Shopping Cart and Proceed to checkout-->
+        <amOnPage url="{{StorefrontProductPage.url($$simpleProduct.custom_attributes[url_key]$$)}}" stepKey="amOnSimpleProductPage"/>
+        <actionGroup ref="StorefrontAddProductToCartActionGroup" stepKey="addProductToCart">
+            <argument name="product" value="$$simpleProduct$$"/>
+            <argument name="productCount" value="1"/>
+        </actionGroup>
+        <actionGroup ref="GoToCheckoutFromMinicartActionGroup" stepKey="goToCheckoutFromMiniCart" />
+        <!--Verify default address data-->
+        <actionGroup ref="verifyDefaultAddressInShoppingCartActionGroup" stepKey="verifyDefaultAddressAsUSInShoppingCart">
+            <argument name="customerVar" value="$$simpleUsCustomer$$" />
+            <argument name="customerAddressVar" value="US_Address_AE" />
+        </actionGroup>
+        <!--Verify non default address data-->
+        <waitForText selector="{{CheckoutShippingAddressSection.verifyNonDefaultAddress}}" userInput="{{UK_Not_Default_Address.postcode}}" stepKey="verifyNonDefaultAddressAsUSInShoppingCart"/>
+        <!--Click on next button -->
+        <actionGroup ref="StorefrontCheckoutClickNextButtonActionGroup" stepKey="ProceedToBillingStep"/>
+        <!--Review & Payments step of checkout is opened-->
+        <!--Verify Billing address is correct-->
+        <actionGroup ref="CheckShipToInformationInCheckoutActionGroup" stepKey="checkThatBillingAddressHasChangedToTheNewlyCreatedOne">
+            <argument name="customerVar" value="$$simpleUsCustomer$$" />
+            <argument name="customerAddressVar" value="US_Address_AE" />
+        </actionGroup>
+        <!-- Check that checkbox Billing and Shipping Address Are The Same is checked -->
+        <seeCheckboxIsChecked selector="{{CheckoutBillingAddressSection.billingAndShippingAddressAreTheSame}}" stepKey="checkBillingAndShippingAddressAreTheSameCheckboxIsChecked"/>
+        <!-- Verify COD not available for US address -->
+        <waitForElementNotVisible selector="{{StorefrontCheckoutPaymentMethodsSection.cashOnDelivery}}" stepKey="verifyCodPaymentMethodNotVisible"/>
+        <!-- Uncheck my billing and shipping to chane address to UK -->
+        <uncheckOption selector="{{CheckoutBillingAddressSection.billingAndShippingAddressAreTheSame}}" stepKey="uncheckOptionToChangeBillingAddress"/>
+        <actionGroup ref="CheckShipToInformationInCheckoutActionGroup" stepKey="verifyMyBillingAndShippingAddressAreRemainSame">
+            <argument name="customerVar" value="$$simpleUsCustomer$$" />
+            <argument name="customerAddressVar" value="US_Address_AE" />
+        </actionGroup>
+        <!-- Select UK address from dropdown -->
+        <selectOption selector="{{CheckoutBillingAddressSearchSection.selectAddressfromDropDown}}" userInput="{{UK_Not_Default_Address.postcode}}" stepKey="setUkAddressFromDropDown"/>
+        <!-- click on update btn to update the address -->
+        <click selector="{{CheckoutBillingAddressSearchSection.updatebtn}}" stepKey="clickOnUpdatebtnToUpdateAddress"/>
+        <!-- Verify COD is available for UK address -->
+        <waitForElementVisible selector="{{StorefrontCheckoutPaymentMethodsSection.cashOnDelivery}}" stepKey="verifyCodPaymentMethodIsVisible"/>
+        <dontSeeCheckboxIsChecked selector="{{CheckoutBillingAddressSection.billingAndShippingAddressAreTheSame}}" stepKey="checkBillingAndShippingAddressIsUnchecked"/>
+        <actionGroup ref="CheckShipToInformationInCheckoutActionGroup" stepKey="checkThatBillingAddressRemainSame">
+            <argument name="customerVar" value="$$simpleUsCustomer$$" />
+            <argument name="customerAddressVar" value="US_Address_AE" />
+        </actionGroup>
+        <checkOption selector="{{CheckoutBillingAddressSection.billingAndShippingAddressAreTheSame}}" stepKey="checkMyBillingAddressOption"/>
+        <waitForElementNotVisible selector="{{StorefrontCheckoutPaymentMethodsSection.cashOnDelivery}}" stepKey="verifyCodPaymentMethodNotVisibleAfterChangingBillingAddress"/>
+    </test>
+</tests>

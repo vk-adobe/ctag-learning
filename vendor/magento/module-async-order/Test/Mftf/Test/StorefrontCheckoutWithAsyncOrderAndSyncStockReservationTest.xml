@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="StorefrontCheckoutWithAsyncOrderAndSyncStockReservationTest">
+        <annotations>
+            <features value="Checkout"/>
+            <stories value="Async Order Stock Reservation"/>
+            <title value="Default Quantity shouldn't be changed after an asynchronous order placement"/>
+            <description value="Only Salable Quantity should be changed(Default Quantity remains unchanged) for asynchronously placed order"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-7462"/>
+            <group value="checkout"/>
+            <group value="async_checkout"/>
+        </annotations>
+        <before>
+            <!--Enable Async Configuration-->
+            <magentoCLI stepKey="enableAsyncConfig" command="setup:config:set --checkout-async 1"/>
+            <magentoCLI stepKey="setBackOrderConfigValue" command="config:set cataloginventory/item_options/backorders 1" />
+            <magentoCLI command="config:set cataloginventory/item_options/use_deferred_stock_update 0" stepKey="EnableDeferredStockUpdate"/>
+            <!-- Reindex all indexers -->
+            <createData entity="SimpleProductQty100" stepKey="createProduct">
+                <field key="name">Simple#1</field>
+                <field key="price">100.00</field>
+            </createData>
+            <!--Login to Admin-->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="LoginAsAdmin"/>
+            <actionGroup ref="CliIndexerReindexActionGroup" stepKey="reindex">
+                <argument name="indices" value=""/>
+            </actionGroup>
+            <actionGroup ref="CliCacheFlushActionGroup" stepKey="ClearConfigCache">
+                <argument name="tags" value=""/>
+            </actionGroup>
+        </before>
+        <after>
+            <deleteData createDataKey="createProduct" stepKey="deleteProduct"/>
+            <magentoCLI stepKey="disableAsyncConfig" command="setup:config:set --checkout-async 0"/>
+            <magentoCLI stepKey="setBackOrderDefaultValue" command="config:set cataloginventory/item_options/backorders 0" />
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="adminLogout"/>
+        </after>
+        <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="goToStoreFront"/>
+        <!-- Add product to cart -->
+        <actionGroup ref="AddSimpleProductToCartActionGroup" stepKey="addProductToCart">
+            <argument name="product" value="$$createProduct$$"/>
+        </actionGroup>
+        <actionGroup ref="StorefrontOpenCheckoutPageActionGroup" stepKey="goToCheckout"/>
+        <!--Fill Shipping Address-->
+        <actionGroup ref="FillGuestCheckoutShippingAddressFormActionGroup" stepKey="fillShippingAddress"/>
+        <selectOption selector="{{CheckoutCartSummarySection.stateProvince}}" userInput="Texas" stepKey="fillState"/>
+        <waitForPageLoad stepKey="waitForShippingPageToLoad"/>
+        <!-- Click Next button -->
+        <actionGroup ref="StorefrontGuestCheckoutProceedToPaymentStepActionGroup" stepKey="clickNext"/>
+        <!-- Place order -->
+        <actionGroup ref="ClickPlaceOrderActionGroup" stepKey="clickPlaceOrder"/>
+        <!--See success messages-->
+        <waitForText selector="{{CheckoutSuccessMainSection.successTitle}}" userInput="Thank you for your purchase!" stepKey="seeSuccessTitle"/>
+        <waitForText selector="{{CheckoutSuccessMainSection.orderNumberText}}" userInput="Your order # is: " stepKey="seeOrderNumber"/>
+        <waitForPageLoad stepKey="waitForSuccess"/>
+        <waitForElementVisible selector="{{CheckoutSuccessMainSection.orderNumber}}" stepKey="waitForOrderNumberToBeGrabbed"/>
+        <grabTextFrom selector="{{CheckoutSuccessMainSection.orderNumber}}"  stepKey="grabOrderNumber"/>
+        <!-- Check that Product Quantity is not Changed -->
+        <actionGroup ref="SearchForProductOnBackendActionGroup" stepKey="searchForProduct">
+            <argument name="product" value="$$createProduct$$"/>
+        </actionGroup>
+        <actionGroup ref="OpenEditProductOnBackendActionGroup" stepKey="openEditProduct">
+            <argument name="product" value="$$createProduct$$"/>
+        </actionGroup>
+        <seeInField selector="{{AdminProductFormSection.productQuantity}}" userInput="100" stepKey="seeProductQuantity"/>
+        <scrollTo selector="{{AdminProductFormSection.salableQuantity}}" stepKey="scrollToProductSalableQuantity"/>
+        <waitForElementClickable selector="{{AdminProductFormSection.salableQuantity}}" stepKey="waitToClickOnProductSalableQuantity"/>
+        <click selector="{{AdminProductFormSection.salableQuantity}}" stepKey="clickOnProductSalableQuantity"/>
+        <waitForText selector="{{AdminProductFormSection.defaultStock}}" userInput="99" stepKey="seeProductSalableQuantity"/>
+        <magentoCLI stepKey="enableConsumerQueueProcessor" command="queue:consumers:start placeOrderProcessor --max-messages=1"/>
+        <actionGroup ref="ReloadPageActionGroup" stepKey="refreshPage"/>
+        <seeInField selector="{{AdminProductFormSection.productQuantity}}" userInput="100" stepKey="seeProductQuantity1"/>
+        <scrollTo selector="{{AdminProductFormSection.salableQuantity}}" stepKey="scrollToProductSalableQuantity1"/>
+        <waitForElementClickable selector="{{AdminProductFormSection.salableQuantity}}" stepKey="waitToClickOnProductSalableQuantity1"/>
+        <click selector="{{AdminProductFormSection.salableQuantity}}" stepKey="clickOnProductSalableQuantity1"/>
+        <waitForText selector="{{AdminProductFormSection.defaultStock}}" userInput="99" stepKey="seeProductSalableQuantity1"/>
+        <!--Go to Admin and check order information-->
+        <actionGroup ref="FilterOrderGridByIdActionGroup" stepKey="openOrdersGrid">
+            <argument name="orderId" value="{$grabOrderNumber}"/>
+        </actionGroup>
+        <actionGroup ref="AdminCheckOrderStatusInGridActionGroup" stepKey="seeOrderStatusInGrid1">
+            <argument name="orderId" value="$grabOrderNumber"/>
+            <argument name="status" value="Pending"/>
+        </actionGroup>
+        <waitForElementClickable selector="{{AdminDataGridTableSection.firstRow}}" stepKey="waitToClickCreatedOrderInGrid"/>
+        <click selector="{{AdminDataGridTableSection.firstRow}}" stepKey="clickCreatedOrderInGrid"/>
+        <waitForElementClickable selector="{{AdminOrderDetailsMainActionsSection.ship}}" stepKey="waitToClickShipAction"/>
+        <click selector="{{AdminOrderDetailsMainActionsSection.ship}}" stepKey="clickShipAction"/>
+        <seeInCurrentUrl url="{{AdminShipmentNewPage.url}}" stepKey="seeOrderShipmentUrl" after="clickShipAction"/>
+        <click selector="{{AdminShipmentMainActionsSection.submitShipment}}" stepKey="clickSubmitShipment" after="seeOrderShipmentUrl"/>
+        <waitForPageLoad stepKey="waitForShipmentSaved"/>
+        <!-- Check Again that Product Quantity is not Changed -->
+        <actionGroup ref="SearchForProductOnBackendActionGroup" stepKey="searchForProduct1">
+            <argument name="product" value="$$createProduct$$"/>
+        </actionGroup>
+        <actionGroup ref="OpenEditProductOnBackendActionGroup" stepKey="openEditProduct1">
+            <argument name="product" value="$$createProduct$$"/>
+        </actionGroup>
+        <seeInField selector="{{AdminProductFormSection.productQuantity}}" userInput="99" stepKey="seeProductQuantity2"/>
+        <scrollTo selector="{{AdminProductFormSection.salableQuantity}}" stepKey="scrollToProductSalableQuantity2"/>
+        <waitForElementClickable selector="{{AdminProductFormSection.salableQuantity}}" stepKey="waitToClickOnProductSalableQuantity2"/>
+        <click selector="{{AdminProductFormSection.salableQuantity}}" stepKey="clickOnProductSalableQuantity2"/>
+        <waitForText selector="{{AdminProductFormSection.defaultStock}}" userInput="99" stepKey="seeProductSalableQuantity2"/>
+    </test>
+</tests>

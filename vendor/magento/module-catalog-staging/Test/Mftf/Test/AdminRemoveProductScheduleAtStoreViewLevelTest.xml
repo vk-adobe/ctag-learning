@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminRemoveProductScheduleAtStoreViewLevelTest">
+        <annotations>
+            <features value="Staging"/>
+            <stories value="Schedule update deletion on store view level"/>
+            <title value="Delete Product Update on one Store View when it's used on another Store View"/>
+            <description value="Delete Product Update on one Store View and ensure that update delete for store view doesn't revert product changes in another store view"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4352"/>
+            <group value="staging"/>
+        </annotations>
+        <before>
+            <!-- create simple product -->
+            <createData entity="SimpleProduct" stepKey="createSimpleProduct"/>
+            <!-- Log in Admin -->
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <actionGroup ref="AdminCreateStoreViewActionGroup" stepKey="createStoreView2">
+                <argument name="customStore" value="customStoreFR"/>
+            </actionGroup>
+            <actionGroup ref="AdminCreateStoreViewActionGroup" stepKey="createStoreView3">
+                <argument name="customStore" value="customStoreEN"/>
+            </actionGroup>
+        </before>
+        <after>
+            <!-- delete FR and EN store views -->
+            <actionGroup ref="AdminDeleteStoreViewActionGroup" stepKey="deleteStoreView2">
+                <argument name="customStore" value="customStoreFR"/>
+            </actionGroup>
+            <actionGroup ref="AdminDeleteStoreViewActionGroup" stepKey="deleteStoreView3">
+                <argument name="customStore" value="customStoreEN"/>
+            </actionGroup>
+            <!-- delete simple product -->
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteProduct"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!-- Open created product for edit -->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToProductEditPage">
+            <argument name="productId" value="$createSimpleProduct.id$"/>
+        </actionGroup>
+        <!-- switch to fr store view -->
+        <actionGroup ref="AdminSwitchStoreViewActionGroup" stepKey="switchToNewStoreViewFR1">
+            <argument name="storeView" value="customStoreFR.name"/>
+        </actionGroup>
+        <!-- Create staging update to update name -->
+        <generateDate date="+1 day" format="m/j/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+10 day" format="m/j/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="CreateScheduleUpdateForProductActionGroup" stepKey="clickOnCreateNewScheduledUpdateButton">
+            <argument name="staging" value="UpdateForProductA"/>
+            <argument name="timeStart" value="{$generateStartDate}}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+        <uncheckOption selector="{{AdminCatalogStagingSlideOutSection.useDefaultName}}" stepKey="uncheckUseDefaultName"/>
+        <fillField selector="{{AdminStagingSlideOutSection.name}}" userInput="Sp1 upd1" stepKey="fillNewProductName"/>
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveTheScheduleAgain"/>
+        <!-- switch to en store view -->
+        <actionGroup ref="AdminSwitchStoreViewActionGroup" stepKey="switchToNewStoreViewEN1">
+            <argument name="storeView" value="customStoreEN.name"/>
+        </actionGroup>
+        <!--Edit product name as per new store view scope-->
+        <actionGroup ref="AdminChangeProductNameAsPerStoreViewScopeActionGroup" stepKey="editProductName">
+            <argument name="productName" value="Sp1 new"/>
+        </actionGroup>
+        <!--Save edited product name-->
+        <actionGroup ref="SaveProductFormActionGroup" stepKey="saveProduct"/>
+        <!-- switch to fr store view -->
+        <actionGroup ref="AdminSwitchStoreViewActionGroup" stepKey="switchToNewStoreViewFR2">
+            <argument name="storeView" value="customStoreFR.name"/>
+        </actionGroup>
+        <!--Delete the created product update-->
+        <actionGroup ref="DeleteTheUpdateActionGroup" stepKey="DeleteTheUpdateActionGroup">
+            <argument name="fromStaging" value="UpdateForProductA"/>
+        </actionGroup>
+        <!-- Open Product in Store Front Page -->
+        <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductInStoreFront">
+            <argument name="product" value="$createSimpleProduct$"/>
+        </actionGroup>
+        <!-- assert in FR store view -->
+        <actionGroup ref="StorefrontSwitchStoreViewActionGroup" stepKey="switchToFRStoreView1">
+            <argument name="storeView" value="customStoreFR"/>
+        </actionGroup>
+        <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="seeProductNameInStoreFrontFR">
+            <argument name="productName" value="{{SimpleProduct.name}}"/>
+        </actionGroup>
+        <!-- assert in EN store view-->
+        <actionGroup ref="StorefrontSwitchStoreViewActionGroup" stepKey="switchToENStoreView1">
+            <argument name="storeView" value="customStoreEN"/>
+        </actionGroup>
+        <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="seeProductNameInStoreFrontEN">
+            <argument name="productName" value="Sp1 new"/>
+        </actionGroup>
+    </test>
+</tests>

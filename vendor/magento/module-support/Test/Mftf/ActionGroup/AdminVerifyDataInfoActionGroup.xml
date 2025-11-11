@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminVerifyDataInfoActionGroup">
+        <annotations>
+            <description>Admin verify Data information columns is present in the created system report</description>
+        </annotations>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('data')}}" userInput="Duplicate Categories By URL Key" stepKey="systemReportContainsDuplicateCategoriesByURL"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('data')}}" userInput="Duplicate Products By URL Key" stepKey="systemReportContainsDuplicateProductsByURL"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('data')}}" userInput="Duplicate Products By SKU" stepKey="systemReportContainsDuplicateProductsBySKU"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('data')}}" userInput="Duplicate Orders By Increment Id" stepKey="systemReportContainsDuplicateOrdersByIncrementId"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('data')}}" userInput="Duplicate Users By Email" stepKey="systemReportContainsDuplicateUsersByEmail"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('data')}}" userInput="Corrupted Categories Data" stepKey="systemReportContainsCorruptedCategoriesData"/>
+    </actionGroup>
+</actionGroups>

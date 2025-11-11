@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminVerifyLogsInfoActionGroup">
+        <annotations>
+            <description>Admin verify Logs information columns is present in the created system report</description>
+        </annotations>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('logs')}}" userInput="Log Files" stepKey="systemReportContainsLogFiles"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('logs')}}" userInput="Top System Messages" stepKey="systemReportContainsTopSystemMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('logs')}}" userInput="Today's Top System Messages" stepKey="systemReportContainsTodayTopSystemMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('logs')}}" userInput="Top Debug Messages" stepKey="systemReportContainsTopDebugMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('logs')}}" userInput="Today's Top Debug Messages" stepKey="systemReportContainsTodayTopDebugMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('logs')}}" userInput="Top Exception Messages" stepKey="systemReportContainsTopExceptionMessages"/>
+        <waitForText selector="{{SystemReportSection.verifyTextFor('logs')}}" userInput="Today's Top Exception Messages" stepKey="systemReportContainsTodayTopExceptionMessages"/>
+    </actionGroup>
+</actionGroups>

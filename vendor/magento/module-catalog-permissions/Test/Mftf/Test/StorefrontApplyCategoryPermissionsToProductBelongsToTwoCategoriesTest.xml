@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+  <test name="StorefrontApplyCategoryPermissionsToProductBelongsToTwoCategoriesTest">
+    <annotations>
+        <features value="CatalogPermissions"/>
+        <stories value="Apply permissions for a product that belongs to 2 categories with different permissions"/>
+        <title value="Apply Category Permissions to product"/>
+        <description value="Apply Category Permissions to a product that belongs to different categories with different permissions and verify product details"/>
+        <severity value="MAJOR"/>
+        <testCaseId value="AC-5563"/>
+    </annotations>
+    <before>
+        <!--Login as admin-->
+        <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+        <!--Create category A-->
+        <createData entity="SimpleSubCategory" stepKey="createCategoryA"/>
+        <!--Create product A which belongs to category A-->
+        <createData entity="SimpleProduct" stepKey="createSimpleProductA">
+          <requiredEntity createDataKey="createCategoryA"/>
+        </createData>
+        <!--Create category B-->
+        <createData entity="SimpleSubCategory" stepKey="createCategoryB"/>
+        <!--Create product B which belongs to category B-->
+        <createData entity="SimpleProduct" stepKey="createSimpleProductB">
+          <requiredEntity createDataKey="createCategoryB"/>
+        </createData>
+        <!--Create product C which belongs to both categories A and B-->
+        <createData entity="SimpleProduct" stepKey="createSimpleProductC"/>
+        <!--Navigate to product C page-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="navigateToProductC">
+          <argument name="productId" value="$$createSimpleProductC.id$$"/>
+        </actionGroup>
+        <!--Assign category A and B to product C-->
+        <actionGroup ref="AdminAssignTwoCategoriesToProductActionGroup" stepKey="assignTwoCategoriesToProductC">
+          <argument name="categoryName" value="$$createCategoryA.name$$"/>
+          <argument name="categoryTwoName" value="$$createCategoryB.name$$"/>
+        </actionGroup>
+        <!--Set product C as new product-->
+        <waitForElementClickable selector="{{AdminProductFormSection.toggleSetProductAsNew}}" stepKey="waitToSetProductCAsNew"/>
+        <click selector="{{AdminProductFormSection.toggleSetProductAsNew}}" stepKey="setProductCAsNew"/>
+        <!--Save product C-->
+        <actionGroup ref="SaveProductFormActionGroup" stepKey="saveProductC"/>
+        <!--Enable "Use Categories Path for Product URLs"-->
+        <magentoCLI command="config:set {{EnableCategoriesPathProductUrls.path}} {{EnableCategoriesPathProductUrls.value}}" stepKey="enableUseCategoriesPath"/>
+        <!--Setup category permissions in configuration-->
+        <!--Enable = Yes-->
+        <!--Allow Browsing Category = Yes, for Everyone-->
+        <!--Display Product Prices = Yes, for Specified Customer Groups-->
+        <!--Allow Adding to Cart = Yes, for Specified Customer Groups-->
+        <actionGroup ref="CliCatalogCategoryPermissionsConfigurationActionGroup" stepKey="enableCatalogCategoryPermissions">
+          <argument name="displayProductPrices" value="{{CategoryPermissionsDisplayProductPricesForSpecifiedCustomerGroupConfigData.value}}"/>
+          <argument name="allowAddingToCart" value="{{CategoryPermissionsAllowAddingToCartForSpecifiedCustomerGroupConfigData.value}}"/>
+        </actionGroup>
+        <!--Display Product Prices = Yes, for Specified Customer Groups: General, Wholesale, Retailer-->
+        <magentoCLI command="config:set {{CategoryPermissionsDisplayProductPricesForGeneralWholesaleRetailerCustomerGroupsConfigData.path}} {{CategoryPermissionsDisplayProductPricesForGeneralWholesaleRetailerCustomerGroupsConfigData.value}}" stepKey="setCustomerGroupsForDisplayProductPrice"/>
+        <!--Allow Adding to Cart = Yes, for Specified Customer Groups: General, Wholesale, Retailer-->
+        <magentoCLI command="config:set {{CategoryPermissionsAllowAddingToCartForGeneralWholesaleRetailerCustomerGroupsConfigData.path}} {{CategoryPermissionsAllowAddingToCartForGeneralWholesaleRetailerCustomerGroupsConfigData.value}}" stepKey="setCustomerGroupsForAllowAddingToCart"/>
+        <!--Override permissions for Category A-->
+        <actionGroup ref="OpenCategoryFromCategoryTreeActionGroup" stepKey="goToCategoryAdminPage">
+          <argument name="category" value="$createCategoryA.name$"/>
+        </actionGroup>
+        <!--Category permissions for customer group "NOT LOGGED IN" = allow for all permissions-->
+        <actionGroup ref="AdminAddCategoryPermissionsActionGroup" stepKey="allowCategoryPermissionsForNotLoggedInGroup">
+          <argument name="permissionNumber" value="1"/>
+          <argument name="customerGroup" value="NOT LOGGED IN"/>
+          <argument name="browsingCategoryPermission" value="allow"/>
+          <argument name="displayProductPricesPermission" value="allow"/>
+          <argument name="addToCartPermission" value="allow"/>
+        </actionGroup>
+        <!--Save category permissions for category A-->
+        <actionGroup ref="AdminSaveCategoryFormActionGroup" stepKey="saveCategoryForm"/>
+        <!--Re-index-->
+        <actionGroup ref="CliIndexerReindexActionGroup" stepKey="performReindex">
+          <argument name="indices" value="catalog_category_product catalog_product_category catalogrule_rule inventory cataloginventory_stock catalogpermissions_product catalogpermissions_category catalog_product_price catalogsearch_fulltext"/>
+        </actionGroup>
+        <!--Clear cache-->
+        <actionGroup ref="CliCacheCleanActionGroup" stepKey="cleanInvalidatedCaches">
+          <argument name="tags" value="config full_page"/>
+        </actionGroup>
+    </before>
+    <after>
+        <!--Delete category A-->
+        <deleteData createDataKey="createCategoryA" stepKey="deleteCategoryA"/>
+        <!--Delete product A-->
+        <deleteData createDataKey="createSimpleProductA" stepKey="deleteProductA"/>
+        <!--Delete category B-->
+        <deleteData createDataKey="createCategoryB" stepKey="deleteCategoryB"/>
+        <!--Delete product B-->
+        <deleteData createDataKey="createSimpleProductB" stepKey="deleteProductB"/>
+        <!--Delete product C-->
+        <deleteData createDataKey="createSimpleProductC" stepKey="deleteProductC"/>
+        <!--Disable category permissions-->
+        <actionGroup ref="CliCatalogCategoryPermissionsConfigurationActionGroup" stepKey="disableCatalogCategoryPermission">
+          <argument name="enableCatalogPermission" value="{{CategoryPermissionsDisableConfigData.value}}"/>
+        </actionGroup>
+        <!--Logout as admin-->
+        <actionGroup ref="AdminLogoutActionGroup" stepKey="logoutAsAdmin"/>
+    </after>
+    <!--Open Storefront as a not logged in user-->
+    <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="goToStorefrontHomePage"/>
+    <!--Open category A page-->
+    <actionGroup ref="StorefrontGoToCategoryPageActionGroup" stepKey="openCategoryAPage">
+      <argument name="categoryName" value="$$createCategoryA.name$$"/>
+    </actionGroup>
+    <!--Assert product C name, price and add to cart button on category A page-->
+    <actionGroup ref="AssertStorefrontCategorySimpleProductShownActionGroup" stepKey="assertProductCDetailsOnCategoryAPage">
+      <argument name="productName" value="$createSimpleProductC.name$"/>
+      <argument name="productPrice" value="$createSimpleProductC.price$"/>
+    </actionGroup>
+    <!--Assert product A name, price and add to cart button on category A page-->
+    <actionGroup ref="AssertStorefrontCategorySimpleProductShownActionGroup" stepKey="assertProductADetailsOnCategoryAPage">
+      <argument name="productName" value="$createSimpleProductA.name$"/>
+      <argument name="productPrice" value="$createSimpleProductA.price$"/>
+    </actionGroup>
+    <!--Open product C from category A page-->
+    <actionGroup ref="StorefrontOpenProductEntityPageActionGroup" stepKey="openProductCFromCategoryAPage">
+      <argument name="product" value="$$createSimpleProductC$$"/>
+    </actionGroup>
+    <!--Assert product C name on product page from category A-->
+    <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="assertProductCNameOnProductPageFromCategoryA">
+      <argument name="productName" value="$$createSimpleProductC.name$$"/>
+    </actionGroup>
+    <!--Assert product C price on product page from category A-->
+    <actionGroup ref="StorefrontAssertProductPriceOnProductPageActionGroup" stepKey="assertProductCPriceOnProductPageFromCategoryA">
+      <argument name="productPrice" value="$$createSimpleProductC.price$$"/>
+    </actionGroup>
+    <!--Assert product C stock on product page from category A-->
+    <actionGroup ref="AssertStorefrontProductStockStatusOnProductPageActionGroup" stepKey="assertProductCStockOnProductPageFromCategoryA">
+      <argument name="productStockStatus" value="In Stock"/>
+    </actionGroup>
+    <!--Add product C to cart on product page from category A-->
+    <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductCToCartOnProductPageFromCategoryA">
+      <argument name="productName" value="$createSimpleProductC.name$"/>
+    </actionGroup>
+    <!--Open category B page-->
+    <actionGroup ref="StorefrontGoToCategoryPageActionGroup" stepKey="openCategoryBPage">
+      <argument name="categoryName" value="$$createCategoryB.name$$"/>
+    </actionGroup>
+    <!--Assert product C name, price and add to cart button on category B page-->
+    <actionGroup ref="AssertStorefrontCategorySimpleProductShownActionGroup" stepKey="assertProductCDetailsOnCategoryBPage">
+      <argument name="productName" value="$createSimpleProductC.name$"/>
+      <argument name="productPrice" value="$createSimpleProductC.price$"/>
+    </actionGroup>
+    <!--Assert product B name on category B page-->
+    <actionGroup ref="AssertStorefrontProductIsPresentOnCategoryPageActionGroup" stepKey="assertProductBNameOnCategoryBPage">
+      <argument name="productName" value="$$createSimpleProductB.name$$"/>
+    </actionGroup>
+    <!--Assert add to cart button NOT present on category B page-->
+    <actionGroup ref="StorefrontCheckAddToCartButtonAbsenceActionGroup" stepKey="assertAddToCartNotPresentOnProductBOnCategoryBPage">
+      <argument name="product" value="$$createSimpleProductB$$"/>
+    </actionGroup>
+    <!--Open product C from category B page-->
+    <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductCFromCategoryBPage">
+      <argument name="category" value="$createCategoryB$"/>
+      <argument name="product" value="$createSimpleProductC$"/>
+    </actionGroup>
+    <!--Assert product C name on product page from category B-->
+    <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="assertProductCNameOnProductPageFromCategoryB">
+      <argument name="productName" value="$$createSimpleProductC.name$$"/>
+    </actionGroup>
+    <comment userInput="BIC workaround" stepKey="assertProductCPriceNotPresentOnProductPageFromCategoryB"/>
+    <!--Assert product C price on product page from category B-->
+    <actionGroup ref="StorefrontAssertProductPriceOnProductPageActionGroup" stepKey="assertProductCPriceOnProductPageFromCategoryB">
+      <argument name="productPrice" value="$$createSimpleProductC.price$$"/>
+    </actionGroup>
+    <!--Assert product C stock on product page from category B-->
+    <actionGroup ref="AssertStorefrontProductStockStatusOnProductPageActionGroup" stepKey="assertProductCStockOnProductPageFromCategoryB">
+      <argument name="productStockStatus" value="In Stock"/>
+    </actionGroup>
+    <comment userInput="BIC workaround" stepKey="assertAddToCartButtonNotPresentOnProductPageFromCategoryB"/>
+    <!--Add product C to cart on product page from category B-->
+    <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductCToCartOnProductPageFromCategoryB">
+      <argument name="productName" value="$createSimpleProductC.name$"/>
+    </actionGroup>
+    <!--Disable "Use Categories Path for Product URLs"-->
+    <magentoCLI command="config:set {{DisableCategoriesPathProductUrls.path}} {{DisableCategoriesPathProductUrls.value}}" stepKey="disableUseCategoriesPath"/>
+    <!--Clear cache post disabling category path-->
+    <actionGroup ref="CliCacheCleanActionGroup" stepKey="cleanInvalidatedCachesPostDisableUseCategoriesPath">
+      <argument name="tags" value="config full_page layout"/>
+    </actionGroup>
+    <!--Open product C from category A page post disabling category path-->
+    <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductCFromCategoryAPagePostDisablingCategoryPath">
+      <argument name="category" value="$createCategoryA$"/>
+      <argument name="product" value="$createSimpleProductC$"/>
+    </actionGroup>
+    <!--Assert product C name on product page from category A post disabling category path-->
+    <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="assertProductCNameOnProductPageFromCategoryAPostDisablingCategoryPath">
+      <argument name="productName" value="$$createSimpleProductC.name$$"/>
+    </actionGroup>
+    <!--Assert product C price on product page from category A post disabling category path-->
+    <actionGroup ref="StorefrontAssertProductPriceOnProductPageActionGroup" stepKey="assertProductCPriceOnProductPageFromCategoryAPostDisablingCategoryPath">
+      <argument name="productPrice" value="$$createSimpleProductC.price$$"/>
+    </actionGroup>
+    <!--Assert product C stock on product page from category A post disabling category path-->
+    <actionGroup ref="AssertStorefrontProductStockStatusOnProductPageActionGroup" stepKey="assertProductCStockOnProductPageFromCategoryAPostDisablingCategoryPath">
+      <argument name="productStockStatus" value="In Stock"/>
+    </actionGroup>
+    <!--Add product C to cart on product page from category A post disabling category path-->
+    <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductCToCartOnProductPageFromCategoryAPostDisablingCategoryPath">
+      <argument name="productName" value="$createSimpleProductC.name$"/>
+    </actionGroup>
+    <!--Open product C from category B page post disabling category path-->
+    <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductCFromCategoryBPagePostDisablingCategoryPath">
+      <argument name="category" value="$createCategoryB$"/>
+      <argument name="product" value="$createSimpleProductC$"/>
+    </actionGroup>
+    <!--Assert product C name on product page from category B post disabling category path-->
+    <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="assertProductCNameOnProductPageFromCategoryBPostDisablingCategoryPath">
+      <argument name="productName" value="$$createSimpleProductC.name$$"/>
+    </actionGroup>
+    <!--Assert product C price on product page from category B post disabling category path-->
+    <actionGroup ref="StorefrontAssertProductPriceOnProductPageActionGroup" stepKey="assertProductCPriceOnProductPageFromCategoryBPostDisablingCategoryPath">
+      <argument name="productPrice" value="$$createSimpleProductC.price$$"/>
+    </actionGroup>
+    <!--Assert product C stock on product page from category B post disabling category path-->
+    <actionGroup ref="AssertStorefrontProductStockStatusOnProductPageActionGroup" stepKey="assertProductCStockOnProductPageFromCategoryBPostDisablingCategoryPath">
+      <argument name="productStockStatus" value="In Stock"/>
+    </actionGroup>
+    <!--Add product C to cart on product page from category B post disabling category path-->
+    <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductCToCartOnProductPageFromCategoryBPostDisablingCategoryPath">
+      <argument name="productName" value="$createSimpleProductC.name$"/>
+    </actionGroup>
+    <!--Clear cache again-->
+    <actionGroup ref="CliCacheCleanActionGroup" stepKey="cleanInvalidatedCachesAgainForReversedAssertion">
+      <argument name="tags" value="config full_page"/>
+    </actionGroup>
+    <!--Open product C from category A page for reversed assertion-->
+    <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductCFromCategoryAPageForReversedAssertion">
+      <argument name="category" value="$createCategoryA$"/>
+      <argument name="product" value="$createSimpleProductC$"/>
+    </actionGroup>
+    <!--Assert product C name on product page from category A for reversed assertion-->
+    <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="assertProductCNameOnProductPageFromCategoryAForReversedAssertion">
+      <argument name="productName" value="$$createSimpleProductC.name$$"/>
+    </actionGroup>
+    <!--Assert product C price on product page from category A for reversed assertion-->
+    <actionGroup ref="StorefrontAssertProductPriceOnProductPageActionGroup" stepKey="assertProductCPriceOnProductPageFromCategoryAForReversedAssertion">
+      <argument name="productPrice" value="$$createSimpleProductC.price$$"/>
+    </actionGroup>
+    <!--Assert product C stock on product page from category A for reversed assertion-->
+    <actionGroup ref="AssertStorefrontProductStockStatusOnProductPageActionGroup" stepKey="assertProductCStockOnProductPageFromCategoryAForReversedAssertion">
+      <argument name="productStockStatus" value="In Stock"/>
+    </actionGroup>
+    <!--Add product C to cart on product page from category A for reversed assertion -->
+    <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductCToCartOnProductPageFromCategoryAForReversedAssertion">
+      <argument name="productName" value="$createSimpleProductC.name$"/>
+    </actionGroup>
+    <!--Open product C from category B page for reversed assertion-->
+    <actionGroup ref="OpenProductFromCategoryPageActionGroup" stepKey="openProductCFromCategoryBPageForReversedAssertion">
+      <argument name="category" value="$createCategoryB$"/>
+      <argument name="product" value="$createSimpleProductC$"/>
+    </actionGroup>
+    <!--Assert product C name on product page from category B for reversed assertion-->
+    <actionGroup ref="StorefrontAssertProductNameOnProductPageActionGroup" stepKey="assertProductCNameOnProductPageFromCategoryBForReversedAssertion">
+      <argument name="productName" value="$$createSimpleProductC.name$$"/>
+    </actionGroup>
+    <!--Assert product C price on product page from category B for reversed assertion-->
+    <actionGroup ref="StorefrontAssertProductPriceOnProductPageActionGroup" stepKey="assertProductCPriceOnProductPageFromCategoryBForReversedAssertion">
+      <argument name="productPrice" value="$$createSimpleProductC.price$$"/>
+    </actionGroup>
+    <!--Assert product C stock on product page from category B for reversed assertion-->
+    <actionGroup ref="AssertStorefrontProductStockStatusOnProductPageActionGroup" stepKey="assertProductCStockOnProductPageFromCategoryBForReversedAssertion">
+      <argument name="productStockStatus" value="In Stock"/>
+    </actionGroup>
+    <!--Add product C to cart on product page from category B for reversed assertion-->
+    <actionGroup ref="AddToCartFromStorefrontProductPageActionGroup" stepKey="addProductCToCartOnProductPageFromCategoryBForReversedAssertion">
+      <argument name="productName" value="$createSimpleProductC.name$"/>
+    </actionGroup>
+  </test>
+</tests>

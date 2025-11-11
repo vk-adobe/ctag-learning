@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright 2024 Adobe
+  * All Rights Reserved.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminAddVedioInScheduleUpdateActionGroup">
+        <annotations>
+            <description>Add Vedio in product schedule update</description>
+        </annotations>
+        <arguments>
+            <argument name="video" defaultValue="YoutubeProductVideo"/>
+        </arguments>
+        <click stepKey="clickOnAddVedioButton" selector="{{AdminProductScheduledUpdateImagesSection.addVideoButton}}"/>
+        <waitForElementVisible selector="{{AdminProductScheduledUpdateImagesSection.videoUrlInput}}" stepKey="waitForUrlElementVisible"/>
+        <fillField selector="{{AdminProductScheduledUpdateImagesSection.videoUrlInput}}" userInput="{{video.videoUrl}}" stepKey="fillFieldVideoUrl"/>
+        <fillField selector="{{AdminProductScheduledUpdateImagesSection.videoTitleInput}}" userInput="{{video.videoTitle}}" stepKey="fillFieldVideoTitle"/>
+        <waitForPageLoad stepKey="waitForPageLoad"/>
+        <click selector="{{AdminProductScheduledUpdateImagesSection.saveVedioButton}}" stepKey="saveVideo"/>
+        <waitForLoadingMaskToDisappear stepKey="waitForLoadingMaskToDisappear"/>
+    </actionGroup>
+</actionGroups>
+

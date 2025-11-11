@@ -1,0 +1,25 @@
+{
+  "templateVersion": "0.2",
+  "product": {
+    "name": "Rum AEM",
+    "description": "This extension is designed to collect data from Adobe Commerce customers' Cloud-based stores and securely store it in the Real User Monitoring (RUM) system, enabling better insights and performance analysis."
+  },
+  "contacts": {
+    "team": {
+      "name": "Horizon team",
+      "DL": "Grp-AEM-team-horizon",
+      "slackChannel": "#team-horizon"
+    }
+  },
+  "ticketTracker": {
+    "functionalJiraQueue": {
+        "projectKey": "SITES",
+        "component": ""
+    },
+    "securityJiraQueue": {
+        "projectKey": "SITES",
+        "component": "Customer Websites"
+    }
+  },
+  "productionCodeBranches": ["master"]
+}

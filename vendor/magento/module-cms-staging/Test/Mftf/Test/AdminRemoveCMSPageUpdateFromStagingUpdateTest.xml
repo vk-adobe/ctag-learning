@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminRemoveCMSPageUpdateFromStagingUpdateTest">
+        <annotations>
+             <stories value="CMS Pages"/>
+             <features value="CmsStaging"/>
+             <title value="Remove CMS page update from Staging Update"/>
+             <description value="Remove CMS page update from Staging Update"/>
+             <severity value="MAJOR"/>
+             <testCaseId value="AC-4050"/>
+             <group value="cmsStaging"/>
+        </annotations>
+        <before>
+             <!-- Login to Magento backend -->
+             <actionGroup ref="AdminLoginActionGroup" stepKey="login"/>
+             <!-- Create CMS Page -->
+             <createData entity="_defaultCmsPage" stepKey="createCmsPage"/>
+             <createData entity="_defaultCmsPage" stepKey="createCmsPage1"/>
+             <!--Open CMS page on admin-->
+             <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openEditCMSPage">
+                 <argument name="page_id" value="$createCmsPage1.id$"/>
+             </actionGroup>
+             <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+                 <argument name="stage" value="UpdateDatePlusTwoMinutes"/>
+             </actionGroup>
+             <!--Update Title to CMS page-->
+             <actionGroup ref="AdminUpdateCMSPageTitleActionGroup" stepKey="updateCMSPageTitle">
+                 <argument name="pageTitle" value="{{newCMSUpdatePage.title}}"/>
+             </actionGroup>
+             <!-- Save the update details -->
+             <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+        </before>
+        <after>
+              <deleteData createDataKey="createCmsPage" stepKey="deleteCmsPage"/>
+              <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Open CMS page on admin-->
+        <actionGroup ref="AdminOpenCmsPageActionGroup" stepKey="openEditCMSPage">
+            <argument name="page_id" value="$createCmsPage.id$"/>
+        </actionGroup>
+        <!--Assign existing update to CMS page-->
+        <actionGroup ref="AdminAssignExistingUpdateToCategoryActionGroup" stepKey="assignToScheduleUpdate">
+            <argument name="staging" value="UpdateDatePlusTwoMinutes"/>
+        </actionGroup>
+        <!-- Save the update details -->
+        <actionGroup ref="SaveRuleStagingActionGroup" stepKey="saveSchedule"/>
+        <!-- Click View/Edit scheduled update link -->
+        <waitForElementClickable selector="{{AdminScheduledChangesSection.scheduleViewEdit(UpdateDatePlusTwoMinutes.updateName)}}" stepKey="waitForScheduleViewEditLinkVisible"/>
+        <click selector="{{AdminScheduledChangesSection.scheduleViewEdit(UpdateDatePlusTwoMinutes.updateName)}}" stepKey="clickScheduleViewEditLink"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.updateNameDisabled}}" stepKey="seeUpdateNameIsDisabled"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.updateDescriptionDisabled}}" stepKey="seeUpdateDescriptionIsDisabled"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.startDateDisabled}}" stepKey="seeStartDateIsDisabled"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.endDateDisabled}}" stepKey="seeEndDateIsDisabled"/>
+        <click selector="{{AdminStagingSlideOutSection.activeCloseButton}}" stepKey="closeView"/>
+        <!--Edit the update >> Remove the existing Update >> delete the schedule and verify no update on CMS page -->
+        <actionGroup ref="DeleteTheUpdateActionGroup" stepKey="DeleteTheUpdateActionGroup">
+            <argument name="fromStaging" value="UpdateDatePlusTwoMinutes"/>
+            <argument name="slideOutHeadingTitle" value="Remove CMS page from Update"/>
+            <argument name="warningMessageType" value="page"/>
+        </actionGroup>
+        <!--Open staging dashboard page-->
+        <actionGroup ref="navigateToViewStagingUpdateFromStagingDashboard" stepKey="goToDashboard">
+            <argument name="update" value="UpdateDatePlusTwoMinutes"/>
+        </actionGroup>
+        <!--verify CMS page is not in the update CMS page section-->
+        <scrollTo selector="{{AdminStagingEditSection.cmsPageTab}}" stepKey="scrollToCMSPageSection" />
+        <waitForElementClickable selector="{{AdminStagingEditSection.cmsPageTab}}" stepKey="waitForCMSPageSection"/>
+        <click selector="{{AdminStagingEditSection.cmsPageTab}}" stepKey="expandCMSPagesSection"/>
+        <waitForText selector="{{AdminDataGridTableSection.dataGridEmpty}}" userInput="We couldn't find any records." stepKey="assertDataGridEmptyMessage"/>
+        <!-- Open Preview Mode -->
+        <actionGroup ref="NavigateToPreviewStagingUpdateFromStagingDashboard" stepKey="navigateToViewStagingUpdateFromStagingDashboard">
+            <argument name="update" value="UpdateDatePlusTwoMinutes"/>
+        </actionGroup>
+        <waitForElementVisible selector="{{StorefrontCMSPageSection.mainTitle}}" stepKey="seeHomePage"/>
+        <!-- wait for schedule to apply -->
+        <wait time="120" stepKey="waitForUpdateToStart"/>
+        <!-- Open storefront -->
+        <actionGroup ref="StorefrontOpenHomePageActionGroup" stepKey="openStorefrontPage"/>
+        <actionGroup ref="StorefrontGoToCMSPageActionGroup" stepKey="navigateToPageOnStoreFront">
+            <argument name="identifier" value="$createCmsPage.identifier$"/>
+        </actionGroup>
+        <dontSee selector="{{StorefrontCMSPageSection.mainTitle}}" userInput="{{newCMSUpdatePage.title}}" stepKey="seeAssertTextInMainContent"/>
+    </test>
+</tests>

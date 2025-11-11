@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminUpdateTemporaryUpdateToPermanentUpdateActionGroup">
+        <arguments>
+            <argument name="stage" type="entity"/>
+        </arguments>
+
+        <!-- Create the staging update -->
+        <generateDate date="{{stage.startDate}}" format="m/d/Y g:i A"  stepKey="generateStartDate"/>
+        <!-- Fill out the staging details -->
+        <waitForElementVisible selector="{{AdminRemoveFromUpdateSection.newUpdateName}}" stepKey="waitForUpdateNameField"/>
+        <fillField selector="{{AdminRemoveFromUpdateSection.newUpdateName}}" userInput="{{stage.updateName}}" stepKey="fillName"/>
+        <waitForElementVisible selector="{{AdminRemoveFromUpdateSection.newUpdateDescription}}" stepKey="waitForFillDescription"/>
+        <fillField selector="{{AdminRemoveFromUpdateSection.newUpdateDescription}}" userInput="{{stage.updateDescription}}" stepKey="fillDescription" />
+        <waitForElementVisible selector="{{AdminRemoveFromUpdateSection.newUpdateStartDate}}" stepKey="waitForFillStartDate"/>
+        <fillField selector="{{AdminRemoveFromUpdateSection.newUpdateStartDate}}" userInput="{$generateStartDate}" stepKey="fillStartDate"/>
+        <!-- Save the update details -->
+        <waitForElementClickable selector="{{AdminRemoveFromUpdateSection.newUpdateSave}}" stepKey="waitForClickSave" />
+        <click selector="{{AdminRemoveFromUpdateSection.newUpdateSave}}" stepKey="clickSave"/>
+    </actionGroup>
+</actionGroups>

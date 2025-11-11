@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminCreateScheduledUpdateAndPreviewAndVerifyContentTabProductPageTest" extends="AdminCheckProductShortDescriptionOnMultipleUpdateTest">
+        <annotations>
+            <stories value="Verify content tab data for scheduled update"/>
+            <title value="Verify the content tab in simple product if any scheduled update is present in backend"/>
+            <description value="Create a scheduled update and assert the content via view/edit link and preview"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4282"/>
+        </annotations>
+        <before>
+            <magentoCLI command="config:set cms/pagebuilder/enabled 0" stepKey="disablePageBuilder"/>
+        </before>
+        <after>
+            <magentoCLI command="config:set cms/pagebuilder/enabled 1" stepKey="enablePageBuilder"/>
+        </after>
+        <grabValueFrom selector="{{AdminCatalogProductStagingSlideOutSection.shortDescriptionTextArea}}" after="isIframeInitedForShortDescription"  stepKey="grabShortDescription"/>
+        <assertEquals stepKey="assertShortDescription" after="grabShortDescription">
+            <expectedResult type="string">Update short description 1</expectedResult>
+            <actualResult type="variable">$grabShortDescription</actualResult>
+        </assertEquals>
+        <scrollTo selector="{{AdminCatalogProductStagingSlideOutSection.descriptionTextArea}}" before="isIframeInitedForShortDescription" stepKey="scrollToLongDescription"/>
+        <grabValueFrom selector="{{AdminCatalogProductStagingSlideOutSection.descriptionTextArea}}" after="scrollToLongDescription" stepKey="grabLongDescription"/>
+        <assertEquals stepKey="assertLongDescription" after="grabLongDescription">
+            <expectedResult type="string">Update description 1</expectedResult>
+            <actualResult type="variable">$grabLongDescription</actualResult>
+        </assertEquals>
+        <actionGroup ref="openPreviewForScheduledUpdate" after="closeUpdateModal" stepKey="clickPreviewLinkToViewTheScheduledUpdateInStoreFront"/>
+        <scrollTo stepKey="scrollToShortDescriptionContent" after="clickPreviewLinkToViewTheScheduledUpdateInStoreFront" selector="{{StorefrontProductInfoMainSection.productShortDescription}}"/>
+        <actionGroup ref="AssertStorefrontShortProductDescriptionActionGroup" after="scrollToShortDescriptionContent" stepKey="seeShortDescriptionInPreviewPage">
+            <argument name="productShortDescription" value="Update short description 1"/>
+        </actionGroup>
+        <actionGroup ref="AssertStorefrontProductDescriptionActionGroup" after="seeShortDescriptionInPreviewPage" stepKey="seeLongDescriptionInPreviewPage">
+            <argument name="productDescription" value="Update description 1"/>
+        </actionGroup>
+        <closeTab after="seeLongDescriptionInPreviewPage" stepKey="closePreviewTab"/>
+        <switchToIFrame after="closePreviewTab" stepKey="returnToHostPage"/>
+        <reloadPage after="returnToHostPage" stepKey="reLoadHostPage"/>
+        <waitForPageLoad before="clickOnViewEditLinkOnSecondUpdate" stepKey="waitForPageProductPageLoad"/>
+    </test>
+</tests>

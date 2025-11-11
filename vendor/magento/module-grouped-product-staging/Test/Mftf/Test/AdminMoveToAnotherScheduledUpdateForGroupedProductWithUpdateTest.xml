@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<tests xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/testSchema.xsd">
+    <test name="AdminMoveToAnotherScheduledUpdateForGroupedProductWithUpdateTest">
+        <annotations>
+            <features value="CatalogStaging"/>
+            <stories value="Move to another update for Grouped product with update"/>
+            <title value="Move to another scheduled change for Grouped product with Update"/>
+            <description value="Move to another scheduled change for Grouped product with Update"/>
+            <severity value="MAJOR"/>
+            <testCaseId value="AC-4057"/>
+            <group value="CatalogStaging"/>
+        </annotations>
+        <before>
+            <actionGroup ref="AdminLoginActionGroup" stepKey="loginAsAdmin"/>
+            <createData entity="ApiProductWithDescription" stepKey="createSimpleProduct"/>
+            <createData entity="_defaultCategory" stepKey="createCategory"/>
+            <createData entity="ApiGroupedProduct2" stepKey="createGroupedProduct">
+                <requiredEntity createDataKey="createCategory"/>
+            </createData>
+            <createData entity="OneSimpleProductLink" stepKey="addProductOne">
+                <requiredEntity createDataKey="createGroupedProduct"/>
+                <requiredEntity createDataKey="createSimpleProduct"/>
+            </createData>
+        </before>
+        <after>
+            <deleteData createDataKey="createSimpleProduct" stepKey="deleteSimpleProduct"/>
+            <deleteData createDataKey="createGroupedProduct" stepKey="deleteGroupedProduct"/>
+            <deleteData createDataKey="createCategory" stepKey="deleteCategory"/>
+            <actionGroup ref="AdminLogoutActionGroup" stepKey="logout"/>
+        </after>
+        <!--Open created simple product edit page on admin-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToProductEditPage">
+            <argument name="productId" value="$createSimpleProduct.id$"/>
+        </actionGroup>
+        <!-- Create the new staging update and save-->
+        <generateDate date="+1 day" format="m/d/Y g:i A" stepKey="generateStartDate"/>
+        <generateDate date="+2 day" format="m/d/Y g:i A" stepKey="generateEndDate"/>
+        <actionGroup ref="FillScheduleUpdateRemovePriceActionGroup" stepKey="createStagingUpdate">
+            <argument name="staging" value="S5UpdateNameStaging"/>
+            <argument name="timeStart" value="{$generateStartDate}"/>
+            <argument name="timeEnd" value="{$generateEndDate}"/>
+        </actionGroup>
+        <!--Open created Grouped product edit page on admin-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToGroupedProductEditPage">
+            <argument name="productId" value="$createGroupedProduct.id$"/>
+        </actionGroup>
+        <!--Create the permanent staging update-->
+        <actionGroup ref="AdminFillPermanentUpdateActionGroup" stepKey="fillStagingUpdate">
+            <argument name="stage" value="PermanentUpdateStaging"/>
+        </actionGroup>
+        <!--Edit the product name in scheduled update-->
+        <scrollTo selector="{{AdminStagingSlideOutSection.name}}" stepKey="scrollToProductDetails"/>
+        <waitForElementVisible selector="{{AdminStagingSlideOutSection.name}}" stepKey="waitForNameField"/>
+        <fillField stepKey="fillNewName" selector="{{AdminStagingSlideOutSection.name}}" userInput="{{_defaultStaging.entityName}}"/>
+        <!--Save created schedule update-->
+        <actionGroup ref="SaveScheduleUpdateForProductActionGroup" stepKey="saveGroupedProductScheduleUpdate">
+            <argument name="staging" value="PermanentUpdateStaging"/>
+        </actionGroup>
+        <!--Open updated Grouped product edit page on admin-->
+        <actionGroup ref="AdminProductPageOpenByIdActionGroup" stepKey="goToGroupedProductEditPageAgain">
+            <argument name="productId" value="$createGroupedProduct.id$"/>
+        </actionGroup>
+        <!--Edit and add schedule to another update-->
+        <actionGroup ref="MoveToAnotherUpdateActionGroup" stepKey="moveToAnotherUpdateAgain">
+            <argument name="fromStaging" value="PermanentUpdateStaging"/>
+            <argument name="toStaging" value="S5UpdateNameStaging"/>
+        </actionGroup>
+        <!--Click Edit/View for updated schedule-->
+        <waitForElementClickable selector="{{AdminStagingSlideOutSection.viewEdit}}" stepKey="waitForElementViewEditVisible"/>
+        <click selector="{{AdminStagingSlideOutSection.viewEdit}}" stepKey="clickViewEdit"/>
+        <waitForPageLoad stepKey="waitForViewAndEditSlideOut"/>
+        <!-- Verify Grouped product name is updated in new update -->
+        <seeInField userInput="{{_defaultStaging.entityName}}" selector="{{AdminStagingSlideOutSection.name}}" stepKey="seeUpdatedProductName"/>
+    </test>
+</tests>

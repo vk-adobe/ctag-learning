@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminUpdateCMSPageURLActionGroup">
+        <arguments>
+            <argument name="url" type="string"/>
+        </arguments>
+        <waitForElementClickable selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('2')}}" stepKey="waitForIdentifierDropdown"/>
+        <click selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('2')}}" stepKey="clickIdentifierDropdown"/>
+        <waitForElementClickable selector="{{AdminUpdateCMSPageSection.updateInputField('identifier')}}" stepKey="waitForIdentifierField"/>
+        <fillField selector="{{AdminUpdateCMSPageSection.updateInputField('identifier')}}" userInput="{{url}}" stepKey="updateCMSPageIdentifier"/>
+        <waitForElementClickable selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('2')}}" stepKey="waitForIdentifierFieldText"/>
+        <click selector="{{AdminUpdateCMSPageSection.updatePageDropdowns('2')}}" stepKey="clickIdentifierDropdownToClose"/>
+
+    </actionGroup>
+</actionGroups>

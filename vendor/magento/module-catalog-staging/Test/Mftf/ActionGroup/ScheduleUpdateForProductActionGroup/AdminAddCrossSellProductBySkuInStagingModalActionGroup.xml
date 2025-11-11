@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ /**
+  * Copyright © Magento, Inc. All rights reserved.
+  * See COPYING.txt for license details.
+  */
+-->
+
+<actionGroups xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="urn:magento:mftf:Test/etc/actionGroupSchema.xsd">
+    <actionGroup name="AdminAddCrossSellProductBySkuInStagingModalActionGroup">
+        <annotations>
+            <description>Adds the provided Product SKU as a crossSell Product in the Staging Update modal.</description>
+        </annotations>
+        <arguments>
+            <argument name="sku" type="string" defaultValue="{{_defaultProduct.sku}}"/>
+        </arguments>
+
+        <scrollTo selector="{{AdminCatalogStagingSlideOutSection.relatedDropdown}}" stepKey="scrollToRelatedProductsSection"/>
+        <conditionalClick selector="{{AdminCatalogStagingSlideOutSection.relatedDropdown}}" dependentSelector="{{AdminCatalogStagingSlideOutSection.addCrossSellProducts}}" visible="false" stepKey="openCrossSellProductsDropDown"/>
+        <waitForElementClickable selector="{{AdminCatalogStagingSlideOutSection.addCrossSellProducts}}" stepKey="waitToClickAddCrossSellProductsButton"/>
+        <click selector="{{AdminCatalogStagingSlideOutSection.addCrossSellProducts}}" stepKey="clickAddCrossSellProductsButton"/>
+        <conditionalClick selector="{{AdminProductGridFilterSection.clearFilters}}" dependentSelector="{{AdminProductGridFilterSection.clearFilters}}" visible="true" stepKey="clickClearFilters"/>
+        <waitForElementClickable selector="{{AdminProductGridFilterSection.crossSellFilters}}" stepKey="waitForProductFiltersClickable"/>
+        <click selector="{{AdminProductGridFilterSection.crossSellFilters}}" stepKey="openProductFilters"/>
+        <waitForElementVisible selector="{{AdminAddCrossSellProductsModalSection.stagingModal}} {{AdminProductGridFilterSection.skuFilter}}" stepKey="waitToFillProductSkuFilter"/>
+        <fillField selector="{{AdminAddCrossSellProductsModalSection.stagingModal}} {{AdminProductGridFilterSection.skuFilter}}" userInput="{{sku}}" stepKey="fillProductSkuFilter"/>
+        <waitForElementClickable selector="{{AdminAddCrossSellProductsModalSection.stagingModal}} {{AdminProductGridFilterSection.applyFilters}}" stepKey="waitToClickApplyFilters"/>
+        <click selector="{{AdminAddCrossSellProductsModalSection.stagingModal}} {{AdminProductGridFilterSection.applyFilters}}" stepKey="clickApplyFilters"/>
+        <waitForElementNotVisible selector="{{AdminProductGridSection.loadingMask}}" stepKey="waitForFilteredGridLoad"/>
+        <waitForElementClickable selector="{{AdminAddCrossSellProductsModalSection.stagingModal}}{{AdminProductModalSlideGridSection.productGridXRowYColumnButton('1', '1')}}" stepKey="waitToSelectProduct"/>
+        <click selector="{{AdminAddCrossSellProductsModalSection.stagingModal}}{{AdminProductModalSlideGridSection.productGridXRowYColumnButton('1', '1')}}" stepKey="selectProduct"/>
+        <waitForElementClickable selector="{{AdminAddRelatedProductsModalSection.AddCrossSellProductsButton}}" stepKey="waitToAddSelectedCrossSellProduct"/>
+        <click selector="{{AdminAddRelatedProductsModalSection.AddCrossSellProductsButton}}" stepKey="addSelectedCrossSellProduct"/>
+        <waitForElementNotVisible selector="{{AdminAddCrossSellProductsModalSection.stagingModal}}" stepKey="waitForModalDisappear"/>
+    </actionGroup>
+</actionGroups>
